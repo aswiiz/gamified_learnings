@@ -1,0 +1,614 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Home - Gamified Learning Platform</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+
+  <!-- =======================================================
+  * Template Name: AT
+  * Template URL: https://bootstrapmade.com/AT-free-multipurpose-html-bootstrap-template/
+  * Updated: Aug 15 2024 with Bootstrap v5.3.3
+  * Author: BootstrapMade.com
+  * License: https://bootstrapmade.com/license/
+  ======================================================== -->
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+      <a href="index.html" class="logo d-flex align-items-center me-auto me-lg-0">
+        <!-- Uncomment the line below if you also wish to use an image logo -->
+        <!-- <img src="{% static 'assets/img/logo.png' %}" alt=""> -->
+        <!-- <h1 class="sitename">Gamified Learning Platform</h1>
+        <span>.</span> -->
+      </a>
+
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="#hero" class="active">Home<br></a></li>
+           <li><a href="/teacherprofile/">Profile</a></li>
+            <li><a href="/teacher_leaderboard/">Student Leaderboard</a></li>
+            <!-- <li><a href="/teacher_students/">My Students</a></li>
+            <li><a href="/teacher_student_performance/">Student Performance</a></li>
+            <li><a href="/teacher_upload/">Upload</a></li> -->
+
+          <li><a href="/logout/" onclick="return confirm('Are you sure you want to logout?');">Logout</a></li>
+          {% comment %} <li class="dropdown"><a href="#"><span>Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="#">Dropdown 1</a></li>
+              <li class="dropdown"><a href="#"><span>Deep Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                <ul>
+                  <li><a href="#">Deep Dropdown 1</a></li>
+                  <li><a href="#">Deep Dropdown 2</a></li>
+                  <li><a href="#">Deep Dropdown 3</a></li>
+                  <li><a href="#">Deep Dropdown 4</a></li>
+                  <li><a href="#">Deep Dropdown 5</a></li>
+                </ul>
+              </li>
+              <li><a href="#">Dropdown 2</a></li>
+              <li><a href="#">Dropdown 3</a></li>
+              <li><a href="#">Dropdown 4</a></li>
+            </ul>
+          </li> {% endcomment %}
+          {% comment %} <li><a href="#contact">Contact</a></li> {% endcomment %}
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+
+      {% comment %} <a class="btn-getstarted" href="index.html#about">Get Started</a> {% endcomment %}
+
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+
+      <img src="{% static 'assets/img/bg.jpeg' %}" alt="" data-aos="fade-in">
+
+      <div class="container">
+
+        <div class="row justify-content-center text-center" data-aos="fade-up" data-aos-delay="100">
+          <div class="col-xl-6 col-lg-8">
+            <h2>Gamified Learning Platform<span>.</span></h2>
+            {% if teacher %}<p style="font-size:1.1rem;font-weight:600;color:#a5f3fc;margin-bottom:4px;">Welcome, {{ teacher.name }} 👋</p>{% endif %}
+            <p>Create Your Own Clone For Studies And Fun</p>
+          </div>
+        </div>
+
+        <div class="row gy-4 mt-5 justify-content-center" data-aos="fade-up" data-aos-delay="200">
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="300">
+            {% comment %} <div class="icon-box">
+              <i class="bi bi-binoculars"></i>
+              <h3><a href="">Lorem Ipsum</a></h3>
+            </div> {% endcomment %}
+          </div>
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="400">
+            <div class="icon-box">
+              <i class="bi bi-bullseye"></i>
+              <h3><a href="/teacher_upload/">Upload Subject Syllabus</a></h3>
+            </div>
+          </div>
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="500">
+            <div class="icon-box">
+              <i class="bi bi-bullseye"></i>
+              <h3><a href="/teacher_students/">My Students</a></h3>
+            </div>
+          </div> 
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="400">
+            <div class="icon-box">
+              <i class="bi bi-bullseye"></i>
+              <h3><a href="/teacher_student_performance/">Students Performance</a></h3>
+            </div>
+          </div>
+          {% comment %} <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="400">
+            <div class="icon-box">
+              <i class="bi bi-bullseye"></i>
+              <h3><a href="/student_question_papers/">QS</a></h3>
+            </div>
+          </div> {% endcomment %}
+          <!-- <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="500">
+            <div class="icon-box">
+              <i class="bi bi-fullscreen-exit"></i>
+              <h3><a href="/friendhome/">Friend</a></h3>
+            </div>
+          </div>
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="600">
+            <div class="icon-box">
+              <i class="bi bi-card-list"></i>
+              <h3><a href="/game_home/">Games</a></h3>
+            </div>
+          </div> -->
+          <div class="col-xl-2 col-md-4" data-aos="fade-up" data-aos-delay="700">
+            {% comment %} <div class="icon-box">
+              <i class="bi bi-gem"></i>
+              <h3><a href="">Nemos Enimade</a></h3>
+            </div> {% endcomment %}
+          </div>
+        </div>
+
+      </div>
+
+    </section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <!-- /Stats Section -->
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Generated Questions Panel (teacher's uploaded batches)
+    ════════════════════════════════════════════════════════════════ -->
+    <section id="generated-questions" class="section" style="padding:60px 0 40px;background:#0d1117;">
+      <div class="container">
+
+        <!-- Toggle button -->
+        <div class="text-center mb-4">
+          <button id="toggleQuestionsBtn" onclick="toggleQuestionsPanel()"
+            style="background:linear-gradient(135deg,#2575fc,#6a11cb);color:#fff;border:none;
+                   padding:12px 32px;border-radius:30px;font-size:15px;font-weight:600;
+                   cursor:pointer;letter-spacing:.5px;transition:opacity .2s;">
+            <i class="bi bi-list-ul me-2"></i> Show Generated Questions
+          </button>
+        </div>
+
+        <!-- Questions panel (hidden by default) -->
+        <div id="questionsPanel" style="display:none;">
+
+          {% if not uploads_data %}
+            <p style="text-align:center;color:#6b7280;font-size:14px;margin-top:12px;">
+              No questions generated yet. Upload a syllabus PDF to get started.
+            </p>
+          {% else %}
+
+            {% for entry in uploads_data %}
+            <!-- ── Upload batch card ───────────────────────────────────── -->
+            <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+                        border-radius:16px;padding:24px 28px;margin-bottom:28px;">
+
+              <!-- Batch header -->
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                <div>
+                  <h5 style="color:#a5f3fc;font-size:16px;font-weight:700;margin:0;">
+                    <i class="bi bi-file-earmark-pdf me-2" style="color:#f87171;"></i>
+                    {{ entry.upload.subject }}
+                    <span style="font-size:12px;color:#6b7280;font-weight:400;margin-left:8px;">
+                      Sem {{ entry.upload.semester }} &nbsp;·&nbsp; {{ entry.total }} question{{ entry.total|pluralize }}
+                      &nbsp;·&nbsp; Uploaded {{ entry.upload.uploaded_at|date:"d M Y" }}
+                    </span>
+                  </h5>
+                </div>
+                <!-- Delete entire batch -->
+                <a href="/teacher/delete_upload/{{ entry.upload.id }}/"
+                   onclick="return confirm('Delete this entire upload and all {{ entry.total }} questions?');"
+                   style="background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171;
+                          padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;
+                          text-decoration:none;white-space:nowrap;transition:background .2s;"
+                   onmouseover="this.style.background='rgba(239,68,68,.3)'"
+                   onmouseout="this.style.background='rgba(239,68,68,.15)'">
+                  <i class="bi bi-trash3 me-1"></i> Delete All
+                </a>
+              </div>
+
+              <!-- Questions table -->
+              {% if entry.questions %}
+              <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;color:#d1d5db;">
+                  <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,.1);color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.6px;">
+                      <th style="padding:8px 10px;text-align:left;width:40px;">#</th>
+                      <th style="padding:8px 10px;text-align:left;">Question</th>
+                      <th style="padding:8px 10px;text-align:center;width:100px;">Type</th>
+                      <th style="padding:8px 10px;text-align:center;width:90px;">Difficulty</th>
+                      <th style="padding:8px 10px;text-align:center;width:70px;">Bloom's</th>
+                      <th style="padding:8px 10px;text-align:center;width:60px;">Delete</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for q in entry.questions %}
+                    <tr style="border-bottom:1px solid rgba(255,255,255,.05);transition:background .15s;"
+                        onmouseover="this.style.background='rgba(255,255,255,.04)'"
+                        onmouseout="this.style.background='transparent'">
+
+                      <td style="padding:10px 10px;color:#6b7280;">{{ forloop.counter }}</td>
+
+                      <td style="padding:10px 10px;line-height:1.5;max-width:420px;">
+                        {{ q.question|truncatechars:120 }}
+                      </td>
+
+                      <td style="padding:10px 10px;text-align:center;">
+                        {% if q.question_type == 'mcq' %}
+                          <span style="background:rgba(99,102,241,.2);border:1px solid #818cf8;color:#a5b4fc;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;">MCQ</span>
+                        {% elif q.question_type == 'short' %}
+                          <span style="background:rgba(34,197,94,.2);border:1px solid #4ade80;color:#86efac;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;">Short</span>
+                        {% elif q.question_type == 'debug' %}
+                          <span style="background:rgba(249,115,22,.2);border:1px solid #fb923c;color:#fed7aa;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;">Debug</span>
+                        {% elif q.question_type == 'rearrange' %}
+                          <span style="background:rgba(236,72,153,.2);border:1px solid #f472b6;color:#fbcfe8;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;">Rearrange</span>
+                        {% endif %}
+                      </td>
+
+                      <td style="padding:10px 10px;text-align:center;">
+                        {% if q.difficulty == 'beginner' %}
+                          <span style="color:#4ade80;font-size:11px;">Beginner</span>
+                        {% elif q.difficulty == 'intermediate' %}
+                          <span style="color:#facc15;font-size:11px;">Intermediate</span>
+                        {% else %}
+                          <span style="color:#f87171;font-size:11px;">Advanced</span>
+                        {% endif %}
+                      </td>
+
+                      <td style="padding:10px 10px;text-align:center;font-size:11px;color:#9ca3af;">
+                        {{ q.blooms_level|capfirst }}
+                      </td>
+
+                      <td style="padding:10px 10px;text-align:center;">
+                        <a href="/teacher/delete_question/{{ q.id }}/"
+                           onclick="return confirm('Delete this question?');"
+                           title="Delete question"
+                           style="color:#f87171;font-size:15px;text-decoration:none;transition:color .2s;"
+                           onmouseover="this.style.color='#ef4444'"
+                           onmouseout="this.style.color='#f87171'">
+                          <i class="bi bi-trash3"></i>
+                        </a>
+                      </td>
+
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% else %}
+                <p style="color:#6b7280;font-size:13px;margin:0;">No questions in this batch.</p>
+              {% endif %}
+
+            </div><!-- /batch card -->
+            {% endfor %}
+
+          {% endif %}
+        </div><!-- /questionsPanel -->
+      </div>
+    </section>
+    <!-- /Generated Questions Panel -->
+
+    {% comment %} <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials section dark-background">
+
+      <img src="{% static 'assets/img/testimonials-bg.jpg' %}" class="testimonials-bg" alt="">
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              }
+            }
+          </script>
+          <div class="swiper-wrapper">
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="{% static 'assets/img/testimonials/testimonials-1.jpg' %}" class="testimonial-img" alt="">
+                <h3>Saul Goodman</h3>
+                <h4>Ceo &amp; Founder</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="{% static 'assets/img/testimonials/testimonials-2.jpg' %}" class="testimonial-img" alt="">
+                <h3>Sara Wilsson</h3>
+                <h4>Designer</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Export tempor illum tamen malis malis eram quae irure esse labore quem cillum quid cillum eram malis quorum velit fore eram velit sunt aliqua noster fugiat irure amet legam anim culpa.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="{% static 'assets/img/testimonials/testimonials-3.jpg' %}" class="testimonial-img" alt="">
+                <h3>Jena Karlis</h3>
+                <h4>Store Owner</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Enim nisi quem export duis labore cillum quae magna enim sint quorum nulla quem veniam duis minim tempor labore quem eram duis noster aute amet eram fore quis sint minim.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="{% static 'assets/img/testimonials/testimonials-4.jpg' %}" class="testimonial-img" alt="">
+                <h3>Matt Brandon</h3>
+                <h4>Freelancer</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Fugiat enim eram quae cillum dolore dolor amet nulla culpa multos export minim fugiat minim velit minim dolor enim duis veniam ipsum anim magna sunt elit fore quem dolore labore illum veniam.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="{% static 'assets/img/testimonials/testimonials-5.jpg' %}" class="testimonial-img" alt="">
+                <h3>John Larson</h3>
+                <h4>Entrepreneur</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam enim culpa labore duis sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi cillum quid.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+
+      </div>
+
+    </section><!-- /Testimonials Section --> {% endcomment %}
+
+    <!-- Team Section -->
+    <section id="team" class="team section">
+
+      <!-- Section Title -->
+      
+
+    </section><!-- /Team Section -->
+
+    {% comment %} <!-- Contact Section -->
+    <section id="contact" class="contact section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Contact</h2>
+        <p>Contact Us</p>
+      </div><!-- End Section Title -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="mb-4" data-aos="fade-up" data-aos-delay="200">
+          <iframe style="border:0; width: 100%; height: 270px;" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d48389.78314118045!2d-74.006138!3d40.710059!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25a22a3bda30d%3A0xb89d1fe6bc499443!2sDowntown%20Conference%20Center!5e0!3m2!1sen!2sus!4v1676961268712!5m2!1sen!2sus" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div><!-- End Google Maps -->
+
+        <div class="row gy-4">
+
+          <div class="col-lg-4">
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+              <i class="bi bi-geo-alt flex-shrink-0"></i>
+              <div>
+                <h3>Address</h3>
+                <p>A108 Adam Street, New York, NY 535022</p>
+              </div>
+            </div><!-- End Info Item -->
+
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+              <i class="bi bi-telephone flex-shrink-0"></i>
+              <div>
+                <h3>Call Us</h3>
+                <p>+1 5589 55488 55</p>
+              </div>
+            </div><!-- End Info Item -->
+
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="500">
+              <i class="bi bi-envelope flex-shrink-0"></i>
+              <div>
+                <h3>Email Us</h3>
+                <p>info@example.com</p>
+              </div>
+            </div><!-- End Info Item -->
+
+          </div>
+
+          <div class="col-lg-8">
+            <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200">
+              <div class="row gy-4">
+
+                <div class="col-md-6">
+                  <input type="text" name="name" class="form-control" placeholder="Your Name" required="">
+                </div>
+
+                <div class="col-md-6 ">
+                  <input type="email" class="form-control" name="email" placeholder="Your Email" required="">
+                </div>
+
+                <div class="col-md-12">
+                  <input type="text" class="form-control" name="subject" placeholder="Subject" required="">
+                </div>
+
+                <div class="col-md-12">
+                  <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
+                </div>
+
+                <div class="col-md-12 text-center">
+                  <div class="loading">Loading</div>
+                  <div class="error-message"></div>
+                  <div class="sent-message">Your message has been sent. Thank you!</div>
+
+                  <button type="submit">Send Message</button>
+                </div>
+
+              </div>
+            </form>
+          </div><!-- End Contact Form -->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Contact Section -->
+
+  </main>
+
+  <footer id="footer" class="footer dark-background">
+
+    <div class="footer-top">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-4 col-md-6 footer-about">
+            <a href="index.html" class="logo d-flex align-items-center">
+              <span class="sitename">AT</span>
+            </a>
+            <div class="footer-contact pt-3">
+              <p>A108 Adam Street</p>
+              <p>New York, NY 535022</p>
+              <p class="mt-3"><strong>Phone:</strong> <span>+1 5589 55488 55</span></p>
+              <p><strong>Email:</strong> <span>info@example.com</span></p>
+            </div>
+            <div class="social-links d-flex mt-4">
+              <a href=""><i class="bi bi-twitter-x"></i></a>
+              <a href=""><i class="bi bi-facebook"></i></a>
+              <a href=""><i class="bi bi-instagram"></i></a>
+              <a href=""><i class="bi bi-linkedin"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-md-3 footer-links">
+            <h4>Useful Links</h4>
+            <ul>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Home</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> About us</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Services</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Terms of service</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Privacy policy</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-2 col-md-3 footer-links">
+            <h4>Our Services</h4>
+            <ul>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Web Design</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Web Development</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Product Management</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Marketing</a></li>
+              <li><i class="bi bi-chevron-right"></i> <a href="#"> Graphic Design</a></li>
+            </ul>
+          </div>
+
+          <div class="col-lg-4 col-md-12 footer-newsletter">
+            <h4>Our Newsletter</h4>
+            <p>Subscribe to our newsletter and receive the latest news about our products and services!</p>
+            <form action="forms/newsletter.php" method="post" class="php-email-form">
+              <div class="newsletter-form"><input type="email" name="email"><input type="submit" value="Subscribe"></div>
+              <div class="loading">Loading</div>
+              <div class="error-message"></div>
+              <div class="sent-message">Your subscription request has been sent. Thank you!</div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="copyright">
+      <div class="container text-center">
+        <p>© <span>Copyright</span> <strong class="px-1 sitename">AT</strong> <span>All Rights Reserved</span></p>
+        <div class="credits">
+          <!-- All the links in the footer should remain intact. -->
+          <!-- You can delete the links only if you've purchased the pro version. -->
+          <!-- Licensing information: https://bootstrapmade.com/license/ -->
+          <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
+          Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> Distributed by <a href="https://themewagon.com">ThemeWagon</a>
+        </div>
+      </div>
+    </div>
+
+  </footer> {% endcomment %}
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/php-email-form/validate.js' %}"></script>
+  <script src="{% static 'assets/vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'assets/vendor/swiper/swiper-bundle.min.jv' %}"></script>
+  <script src="{% static 'assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/imagesloaded/imagesloaded.pkgd.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/isotope-layout/isotope.pkgd.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/purecounter/purecounter_vanilla.js' %}"></script>
+
+  <!-- Main JS File -->
+  <script src="{% static 'assets/js/main.js' %}"></script>
+
+  <script>
+    function toggleQuestionsPanel() {
+      var panel = document.getElementById('questionsPanel');
+      var btn   = document.getElementById('toggleQuestionsBtn');
+      if (panel.style.display === 'none') {
+        panel.style.display = 'block';
+        btn.innerHTML = '<i class="bi bi-chevron-up me-2"></i> Hide Generated Questions';
+      } else {
+        panel.style.display = 'none';
+        btn.innerHTML = '<i class="bi bi-list-ul me-2"></i> Show Generated Questions';
+      }
+    }
+  </script>
+
+</body>
+
+</html>

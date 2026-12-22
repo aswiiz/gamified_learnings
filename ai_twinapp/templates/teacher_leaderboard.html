@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Student Leaderboard – {{ teacher.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;min-height:100vh;background:#07050f;color:#fff;overflow-x:hidden;}
+
+    .bg-glow{
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 5%,rgba(109,40,217,0.22) 0%,transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 85%,rgba(14,165,233,0.14) 0%,transparent 60%);
+    }
+
+    /* top bar */
+    .topbar{
+      position:sticky;top:0;z-index:300;
+      background:rgba(10,7,22,0.80);
+      border-bottom:1px solid rgba(109,40,217,0.2);
+      backdrop-filter:blur(24px);
+      padding:0 24px;height:64px;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+    }
+    .tb-left{display:flex;align-items:center;gap:12px;}
+    .tb-avatar{
+      width:38px;height:38px;border-radius:50%;flex-shrink:0;
+      background:linear-gradient(135deg,#7c3aed,#2563eb);
+      display:flex;align-items:center;justify-content:center;
+      font-size:0.82rem;font-weight:800;
+      box-shadow:0 0 0 2px rgba(124,58,237,0.4);
+    }
+    .tb-name{font-size:0.9rem;font-weight:700;}
+    .tb-sub{font-size:0.67rem;color:rgba(255,255,255,0.38);margin-top:1px;}
+    .back-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:7px 16px;border-radius:50px;font-size:0.75rem;font-weight:600;
+      background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+      color:rgba(255,255,255,0.65);text-decoration:none;transition:all .2s;
+    }
+    .back-btn:hover{background:rgba(124,58,237,0.22);border-color:rgba(124,58,237,0.5);color:#fff;}
+
+    /* page */
+    .wrap{max-width:900px;margin:0 auto;padding:36px 20px 80px;position:relative;z-index:1;}
+
+    .page-title{
+      font-size:1.5rem;font-weight:800;margin-bottom:6px;
+      display:flex;align-items:center;gap:10px;
+    }
+    .page-title i{color:#7c3aed;}
+    .page-sub{font-size:0.8rem;color:rgba(255,255,255,0.35);margin-bottom:28px;}
+
+    /* summary bar */
+    .summary-bar{
+      display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;
+    }
+    .sb-card{
+      flex:1;min-width:140px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:16px;padding:16px 18px;
+      display:flex;align-items:center;gap:12px;
+    }
+    .sb-icon{
+      width:40px;height:40px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1rem;flex-shrink:0;
+    }
+    .sb-lbl{font-size:0.62rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.06em;}
+    .sb-val{font-size:1.3rem;font-weight:800;margin-top:2px;
+      background:linear-gradient(90deg,#c4b5fd,#38bdf8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+    /* podium */
+    .podium{display:flex;justify-content:center;align-items:flex-end;gap:16px;padding:28px 0 24px;flex-wrap:wrap;}
+    .pod{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+    .pod-av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:1rem;}
+    .pod-1 .pod-av{width:68px;height:68px;background:linear-gradient(135deg,#facc15,#f59e0b);box-shadow:0 0 0 3px rgba(250,204,21,0.25),0 8px 28px rgba(250,204,21,0.4);}
+    .pod-2 .pod-av{width:54px;height:54px;background:linear-gradient(135deg,#cbd5e1,#94a3b8);box-shadow:0 0 0 3px rgba(203,213,225,0.18),0 6px 20px rgba(148,163,184,0.3);}
+    .pod-3 .pod-av{width:50px;height:50px;background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 0 0 3px rgba(251,146,60,0.18),0 5px 18px rgba(251,146,60,0.3);}
+    .pod-medal{font-size:0.85rem;font-weight:800;color:rgba(255,255,255,0.6);}
+    .pod-name{font-size:0.78rem;font-weight:700;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .pod-xp{font-size:0.67rem;color:rgba(255,255,255,0.4);}
+
+    /* table card */
+    .card{
+      background:rgba(255,255,255,0.045);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px;padding:22px 24px;
+      backdrop-filter:blur(18px);
+      box-shadow:0 4px 24px rgba(0,0,0,0.3);
+    }
+    .card-title{
+      font-size:0.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;
+      color:rgba(255,255,255,0.28);margin-bottom:16px;
+      display:flex;align-items:center;gap:7px;
+    }
+    .card-title i{font-size:0.75rem;color:#7c3aed;}
+
+    .lb-scroll{overflow-x:auto;}
+    .lb-table{width:100%;border-collapse:collapse;min-width:500px;}
+    .lb-table th{
+      font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+      color:rgba(255,255,255,0.25);padding:0 14px 10px;text-align:left;
+    }
+    .lb-table td{
+      padding:11px 14px;border-top:1px solid rgba(255,255,255,0.045);
+      font-size:0.84rem;vertical-align:middle;
+    }
+    .lb-table tr:hover td{background:rgba(255,255,255,0.025);}
+    .lb-table tr.top1 td{background:rgba(250,204,21,0.07);}
+    .lb-table tr.top2 td{background:rgba(148,163,184,0.06);}
+    .lb-table tr.top3 td{background:rgba(251,146,60,0.06);}
+
+    .rk{display:inline-flex;align-items:center;justify-content:center;
+      width:28px;height:28px;border-radius:50%;font-size:0.68rem;font-weight:800;}
+    .rk1{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1a1a1a;}
+    .rk2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#1a1a1a;}
+    .rk3{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;}
+    .rkn{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4);}
+
+    .mini-bar{display:inline-block;vertical-align:middle;width:80px;height:5px;border-radius:10px;background:rgba(255,255,255,0.08);overflow:hidden;}
+    .mini-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#38bdf8);}
+
+    .xp-badge{
+      display:inline-block;padding:2px 10px;border-radius:50px;
+      font-size:0.7rem;font-weight:700;
+      background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.35);color:#a78bfa;
+    }
+
+    .empty{text-align:center;padding:60px 20px;color:rgba(255,255,255,0.25);font-size:0.9rem;}
+    .empty i{font-size:2.5rem;display:block;margin-bottom:12px;color:rgba(255,255,255,0.1);}
+
+    /* search */
+    .search-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+    .search-input{
+      flex:1;max-width:340px;padding:9px 14px;
+      background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
+      border-radius:10px;color:#fff;font-size:0.82rem;outline:none;
+      font-family:'Inter',sans-serif;
+    }
+    .search-input::placeholder{color:rgba(255,255,255,0.3);}
+    .search-input:focus{border-color:#7c3aed;}
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="tb-avatar">{{ teacher.name|first|upper }}</div>
+    <div>
+      <div class="tb-name">{{ teacher.name }}</div>
+      <div class="tb-sub">{{ teacher.course }} &middot; {{ teacher.university }}</div>
+    </div>
+  </div>
+  <a href="/teacherhome/" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+</div>
+
+<!-- PAGE -->
+<div class="wrap">
+
+  <div class="page-title"><i class="fas fa-trophy"></i> Student Leaderboard</div>
+  <div class="page-sub">XP ranking of your approved students based on quiz performance.</div>
+
+  {% if leaderboard %}
+
+  <!-- Summary bar -->
+  <div class="summary-bar">
+    <div class="sb-card">
+      <div class="sb-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa;"><i class="fas fa-users"></i></div>
+      <div>
+        <div class="sb-lbl">Total Students</div>
+        <div class="sb-val">{{ leaderboard|length }}</div>
+      </div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-icon" style="background:rgba(250,204,21,0.12);color:#facc15;"><i class="fas fa-bolt"></i></div>
+      <div>
+        <div class="sb-lbl">Top XP</div>
+        <div class="sb-val">{{ leaderboard.0.xp }}</div>
+      </div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-icon" style="background:rgba(34,197,94,0.12);color:#4ade80;"><i class="fas fa-star"></i></div>
+      <div>
+        <div class="sb-lbl">Total Possible</div>
+        <div class="sb-val">{{ fixed_total_possible|floatformat:0 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Podium top-3 -->
+  {% if leaderboard|length >= 1 %}
+  <div class="podium">
+
+    {% if leaderboard|length >= 2 %}
+    <div class="pod pod-2">
+      <div class="pod-av">{{ leaderboard.1.student.name|first|upper }}</div>
+      <div class="pod-medal" style="color:#94a3b8;"><i class="fas fa-medal"></i> 2nd</div>
+      <span class="pod-name">{{ leaderboard.1.student.name|truncatechars:14 }}</span>
+      <span class="pod-xp">{{ leaderboard.1.xp }} XP</span>
+    </div>
+    {% endif %}
+
+    <div class="pod pod-1" style="transform:translateY(-16px);">
+      <div class="pod-av">{{ leaderboard.0.student.name|first|upper }}</div>
+      <div class="pod-medal" style="color:#facc15;"><i class="fas fa-crown"></i> 1st</div>
+      <span class="pod-name" style="font-size:0.85rem;font-weight:800;">{{ leaderboard.0.student.name|truncatechars:14 }}</span>
+      <span class="pod-xp" style="color:#facc15;font-weight:700;">{{ leaderboard.0.xp }} XP</span>
+    </div>
+
+    {% if leaderboard|length >= 3 %}
+    <div class="pod pod-3">
+      <div class="pod-av">{{ leaderboard.2.student.name|first|upper }}</div>
+      <div class="pod-medal" style="color:#fb923c;"><i class="fas fa-award"></i> 3rd</div>
+      <span class="pod-name">{{ leaderboard.2.student.name|truncatechars:14 }}</span>
+      <span class="pod-xp">{{ leaderboard.2.xp }} XP</span>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+  <!-- Full rankings table -->
+  <div class="card">
+    <div class="card-title"><i class="fas fa-list-ol"></i> Full Rankings</div>
+
+    <div class="search-row">
+      <input class="search-input" type="text" id="searchInput" placeholder="Search student by name..." oninput="filterTable()"/>
+    </div>
+
+    <div class="lb-scroll">
+      <table class="lb-table" id="lbTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Semester</th>
+            <th>XP</th>
+            <th>Score</th>
+            <th>Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in leaderboard %}
+          <tr class="{% if entry.rank == 1 %}top1{% elif entry.rank == 2 %}top2{% elif entry.rank == 3 %}top3{% endif %}"
+              data-name="{{ entry.student.name|lower }}">
+            <td>
+              {% if entry.rank == 1 %}<span class="rk rk1">1</span>
+              {% elif entry.rank == 2 %}<span class="rk rk2">2</span>
+              {% elif entry.rank == 3 %}<span class="rk rk3">3</span>
+              {% else %}<span class="rk rkn">{{ entry.rank }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="font-weight:600;">{{ entry.student.name }}</div>
+              <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:1px;">{{ entry.student.email }}</div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);">Sem {{ entry.student.semester }}</td>
+            <td><span class="xp-badge">{{ entry.xp }} XP</span></td>
+            <td>
+              {% if entry.total > 0 %}
+                <span style="font-weight:600;">{{ entry.score|floatformat:0 }}</span>
+                <span style="color:rgba(255,255,255,0.3);">&nbsp;/&nbsp;{{ entry.total|floatformat:0 }}</span>
+              {% else %}
+                <span style="color:rgba(255,255,255,0.2);">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if entry.total > 0 %}
+                {% widthratio entry.score entry.total 100 as pct %}
+                <span class="mini-bar"><span class="mini-bar-fill" style="width:{{ pct }}%;"></span></span>
+                <span style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-left:7px;">{{ pct }}%</span>
+              {% else %}
+                <span style="color:rgba(255,255,255,0.2);">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="card">
+    <div class="empty">
+      <i class="fas fa-users-slash"></i>
+      No approved students yet. Approve students to see their leaderboard.
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+  function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('#lbTable tbody tr').forEach(row => {
+      row.style.display = (row.dataset.name || '').includes(q) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

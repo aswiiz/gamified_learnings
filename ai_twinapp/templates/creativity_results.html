@@ -1,0 +1,359 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Creativity Test Results – {{ student.name }}</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      padding-top: 70px;
+      padding-bottom: 60px;
+    }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px; padding: 7px 18px; color: #fff;
+      font-size: 0.83rem; text-decoration: none; margin-bottom: 24px;
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* ── Page header ────────────────────────────────────────────────────── */
+    .page-header {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 20px; padding: 30px 32px;
+      margin-bottom: 28px;
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .page-header .avatar {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .page-header .title { font-size: 1.3rem; font-weight: 700; }
+    .page-header .sub   { font-size: 0.82rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    /* ── Summary stats ─────────────────────────────────────────────────── */
+    .stats-row {
+      display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 16px 22px; flex: 1; min-width: 120px; text-align: center;
+    }
+    .stat-box .sv { font-size: 1.6rem; font-weight: 800; color: #ffd200; }
+    .stat-box .sl { font-size: 0.72rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* ── Batch card ─────────────────────────────────────────────────────── */
+    .batch-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; margin-bottom: 20px; overflow: hidden;
+    }
+
+    .batch-header {
+      padding: 18px 24px; display: flex; align-items: center;
+      gap: 16px; flex-wrap: wrap; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .batch-header:hover { background: rgba(255,255,255,0.05); }
+
+    .batch-score-circle {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(247,151,30,0.4);
+    }
+    .batch-score-circle .sn { font-size: 1rem; font-weight: 800; color: #222; line-height: 1; }
+    .batch-score-circle .st { font-size: 0.58rem; color: #555; font-weight: 600; }
+
+    .batch-info { flex: 1; min-width: 140px; }
+    .batch-info .bsubject { font-size: 0.95rem; font-weight: 700; color: #fff; }
+    .batch-info .bmeta    { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 3px; }
+
+    .batch-pbar-wrap { flex: 1; min-width: 120px; }
+    .batch-pbar {
+      background: rgba(255,255,255,0.1); border-radius: 50px;
+      height: 6px; overflow: hidden; margin-bottom: 3px;
+    }
+    .batch-pbar-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+    }
+    .batch-pct { font-size: 0.72rem; color: rgba(255,255,255,0.35); }
+
+    .batch-toggle {
+      font-size: 0.72rem; color: rgba(255,255,255,0.4);
+      transition: transform 0.25s; flex-shrink: 0;
+    }
+    .batch-toggle.open { transform: rotate(90deg); }
+
+    /* ── Question rows ──────────────────────────────────────────────────── */
+    .q-list { display: none; padding: 0 20px 16px; }
+    .q-list.open { display: block; }
+
+    .q-row {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;
+    }
+    .q-row:last-child { margin-bottom: 0; }
+
+    .q-num-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,210,0,0.15); border: 1px solid rgba(255,210,0,0.4);
+      color: #ffd200; font-size: 0.75rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .q-text {
+      font-size: 0.87rem; color: rgba(255,255,255,0.8);
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;
+    }
+
+    /* feedback pills */
+    .fb-pill {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      padding: 2px 10px; border-radius: 50px;
+    }
+    .fb-full      { background: rgba(16,185,129,0.2);  color: #4ade80; border: 1px solid rgba(16,185,129,0.4); }
+    .fb-inter     { background: rgba(245,158,11,0.2);  color: #facc15; border: 1px solid rgba(245,158,11,0.4); }
+    .fb-partial   { background: rgba(251,146,60,0.2);  color: #fb923c; border: 1px solid rgba(251,146,60,0.4); }
+    .fb-incorrect { background: rgba(248,113,113,0.2); color: #f87171; border: 1px solid rgba(248,113,113,0.4); }
+
+    .marks-text { font-size: 0.92rem; font-weight: 700; color: #ffd200; white-space: nowrap; }
+    .sim-text   { font-size: 0.72rem; color: rgba(255,255,255,0.35); }
+
+    /* answer toggle */
+    .ans-toggle-btn {
+      font-size: 0.75rem; color: #a0cfff; cursor: pointer;
+      text-decoration: underline; background: none; border: none;
+      padding: 0; margin-top: 6px;
+    }
+    .ans-box {
+      display: none; margin-top: 10px;
+      background: rgba(255,255,255,0.05); border-radius: 8px;
+      padding: 10px 14px; font-size: 0.81rem;
+      color: rgba(255,255,255,0.7); line-height: 1.6;
+    }
+    .ans-box.show { display: block; }
+    .ans-box pre {
+      background: rgba(0,0,0,0.35); border-radius: 6px;
+      padding: 8px 12px; font-size: 0.78rem; color: #e2e8f0;
+      white-space: pre-wrap; word-break: break-word; margin: 6px 0 0;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+    }
+    .empty-state .big { font-size: 3.5rem; margin-bottom: 14px; }
+    .empty-state p { color: rgba(255,255,255,0.45); font-size: 0.9rem; }
+
+    .btn-start {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      border: none; border-radius: 50px; color: #222;
+      font-weight: 700; font-size: 0.95rem; padding: 11px 32px;
+      text-decoration: none; display: inline-block;
+      transition: transform 0.2s; margin-top: 18px;
+    }
+    .btn-start:hover { transform: translateY(-2px); color: #222; }
+  </style>
+</head>
+<body>
+
+<div class="container py-4" style="max-width: 900px;">
+
+  <a href="/home/" class="back-btn"><i class="bi bi-arrow-left"></i> Back to Home</a>
+
+  <!-- ── Page header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="avatar">🎯</div>
+    <div>
+      <div class="title">Creativity Test Results</div>
+      <div class="sub">{{ student.name }} &nbsp;·&nbsp; All attempts</div>
+    </div>
+    {% if batch_list %}
+    <div style="margin-left:auto; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <a href="/creativity_test/" style="background:linear-gradient(90deg,#f7971e,#ffd200); border:none; border-radius:20px; color:#222; font-weight:700; font-size:0.82rem; padding:8px 20px; text-decoration:none;">
+        + New Test
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if batch_list %}
+
+    <!-- ── Summary stats ──────────────────────────────────────────────────── -->
+    {% with total_batches=batch_list|length %}
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="sv">{{ total_batches }}</div>
+        <div class="sl">Tests Taken</div>
+      </div>
+      <div class="stat-box">
+        {% with total_q=0 %}
+        <div class="sv">
+          {% for b in batch_list %}{{ b.results|length }}{% if not forloop.last %}+{% endif %}{% endfor %}
+        </div>
+        {% endwith %}
+        <div class="sl">Questions Answered</div>
+      </div>
+      <div class="stat-box">
+        <div class="sv" style="font-size:1.1rem;">
+          {{ batch_list.0.subject }}
+        </div>
+        <div class="sl">Subject</div>
+      </div>
+    </div>
+    {% endwith %}
+
+    <!-- Batch list -->
+    {% for batch in batch_list %}
+    {% widthratio batch.total_score batch.total_possible 100 as bpct %}
+    <div class="batch-card">
+
+      <!-- Batch header (clickable accordion) -->
+      <div class="batch-header" onclick="toggleBatch('{{ batch.batch_id|slice:':8' }}')">
+
+        <div class="batch-score-circle">
+          <span class="sn">{{ batch.total_score|floatformat:0 }}</span>
+          <span class="st">/ {{ batch.total_possible }}</span>
+        </div>
+
+        <div class="batch-info">
+          <div class="bsubject">{{ batch.subject }}</div>
+          <div class="bmeta">
+            {{ batch.attempted_at|date:"d M Y, H:i" }}
+            &nbsp;·&nbsp; {{ batch.results|length }} question{{ batch.results|length|pluralize }}
+          </div>
+        </div>
+
+        <div class="batch-pbar-wrap">
+          <div class="batch-pbar">
+            <div class="batch-pbar-fill" style="width:{{ bpct }}%;"></div>
+          </div>
+          <div class="batch-pct">{{ bpct }}% accuracy</div>
+        </div>
+
+        <a href="/generate/summary/?batch={{ batch.batch_id }}"
+           onclick="event.stopPropagation();"
+           style="background:rgba(255,210,0,0.15); border:1px solid rgba(255,210,0,0.35); color:#ffd200; font-size:0.75rem; font-weight:600; padding:6px 14px; border-radius:16px; text-decoration:none; white-space:nowrap; flex-shrink:0;">
+          Full Report
+        </a>
+
+        <span class="batch-toggle" id="arrow-{{ batch.batch_id|slice:':8' }}">▶</span>
+      </div>
+
+      <!-- Per-question rows -->
+      <div class="q-list" id="qlist-{{ batch.batch_id|slice:':8' }}">
+        {% for r in batch.results %}
+        <div class="q-row">
+          <div class="d-flex align-items-start gap-3">
+
+            <div class="q-num-badge">{{ r.question.question_number }}</div>
+
+            <div style="flex:1; min-width:0;">
+              <div class="q-text">{{ r.question.question }}</div>
+
+              <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+                {% if r.feedback == 'Full Correct' %}
+                  <span class="fb-pill fb-full">✓ Full Correct</span>
+                {% elif r.feedback == 'Intermediate' %}
+                  <span class="fb-pill fb-inter">◐ Intermediate</span>
+                {% elif r.feedback == 'Partial' %}
+                  <span class="fb-pill fb-partial">◑ Partial</span>
+                {% else %}
+                  <span class="fb-pill fb-incorrect">✗ Incorrect</span>
+                {% endif %}
+                <span class="sim-text">Similarity: {{ r.similarity_score|floatformat:2 }}</span>
+              </div>
+
+              <!-- Toggle buttons -->
+              <button class="ans-toggle-btn" onclick="toggleAns('your-{{ r.id }}')">
+                <i class="bi bi-eye me-1"></i>Your Answer
+              </button>
+              &nbsp;·&nbsp;
+              <button class="ans-toggle-btn" onclick="toggleAns('model-{{ r.id }}')">
+                <i class="bi bi-check2-circle me-1"></i>Model Answer
+              </button>
+
+              <div class="ans-box" id="your-{{ r.id }}">
+                <strong style="color:#a0cfff; font-size:0.72rem; text-transform:uppercase;">Your Answer</strong>
+                <pre>{{ r.student_answer }}</pre>
+              </div>
+              <div class="ans-box" id="model-{{ r.id }}">
+                <strong style="color:#4ade80; font-size:0.72rem; text-transform:uppercase;">Model Answer</strong>
+                <pre>{{ r.question.model_answer }}</pre>
+              </div>
+            </div>
+
+            <div class="text-end flex-shrink-0">
+              <div class="marks-text">{{ r.marks_obtained|floatformat:1 }}/{{ r.question.total_marks }}</div>
+              <div class="sim-text">marks</div>
+            </div>
+
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+      <div class="big">🎯</div>
+      <h4 style="color:#fff; font-weight:700;">No Creativity Tests Yet</h4>
+      <p>You haven't attempted any creativity tests.<br>Start your first test now!</p>
+      <a href="/creativity_test/" class="btn-start">
+        <i class="bi bi-lightning-charge me-2"></i>Start Creativity Test
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+  function toggleBatch(shortId) {
+    const list  = document.getElementById('qlist-' + shortId);
+    const arrow = document.getElementById('arrow-' + shortId);
+    const isOpen = list.classList.toggle('open');
+    arrow.classList.toggle('open', isOpen);
+  }
+
+  function toggleAns(boxId) {
+    const box = document.getElementById(boxId);
+    if (box) box.classList.toggle('show');
+  }
+
+  // Auto-open first batch
+  document.addEventListener('DOMContentLoaded', function () {
+    const firstHeader = document.querySelector('.batch-header');
+    if (firstHeader) firstHeader.click();
+  });
+</script>
+</body>
+</html>

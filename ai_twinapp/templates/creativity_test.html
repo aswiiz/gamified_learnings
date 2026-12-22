@@ -1,0 +1,469 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Creativity Test – Q{{ question.question_number }} of {{ total_in_batch }}</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      padding-top: 80px;
+      padding-bottom: 60px;
+    }
+
+    /* ── Progress bar ─────────────────────────────────────────────────────── */
+    .ct-progress-wrap { margin-bottom: 28px; }
+    .ct-progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 8px;
+    }
+    .ct-progress-label .q-num { color: #ffd200; font-weight: 700; }
+    .progress { height: 8px; background: rgba(255,255,255,0.12); border-radius: 50px; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #f7971e, #ffd200); border-radius: 50px; transition: width 0.5s ease; }
+
+    /* ── Step dots ─────────────────────────────────────────────────────────── */
+    .step-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; transition: all 0.2s;
+    }
+    .dot.answered  { background: #10b981; color: #fff; }
+    .dot.current   { background: #ffd200; color: #222; box-shadow: 0 0 10px rgba(255,210,0,0.6); }
+    .dot.upcoming  { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.15); }
+
+    /* ── Card ─────────────────────────────────────────────────────────────── */
+    .ct-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px; backdrop-filter: blur(12px);
+      padding: 38px 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .ct-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      color: #222; font-weight: 700; font-size: 0.72rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 50px; margin-bottom: 14px;
+    }
+    .ct-subject-line { font-size: 0.85rem; color: #a0cfff; margin-bottom: 4px; }
+    .ct-question-text {
+      font-size: 1.15rem; font-weight: 500; line-height: 1.75; color: #fff;
+      background: rgba(255,255,255,0.05); border-left: 4px solid #ffd200;
+      padding: 18px 22px; border-radius: 10px; margin: 18px 0 6px;
+    }
+    .ct-marks-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,210,0,0.13); border: 1px solid rgba(255,210,0,0.35);
+      color: #ffd200; font-weight: 600; padding: 5px 16px;
+      border-radius: 50px; font-size: 0.85rem; margin-bottom: 26px;
+    }
+    .ct-answer-label { font-size: 0.9rem; font-weight: 600; color: #a0cfff; margin-bottom: 10px; }
+    .ct-textarea {
+      width: 100%; min-height: 150px;
+      background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 14px; color: #fff; font-family: 'Poppins', sans-serif;
+      font-size: 0.93rem; padding: 15px 18px; resize: vertical;
+      transition: border-color 0.3s; outline: none;
+    }
+    .ct-textarea:focus { border-color: #ffd200; background: rgba(255,255,255,0.1); }
+    .ct-textarea::placeholder { color: rgba(255,255,255,0.28); }
+    .char-counter { text-align: right; font-size: 0.76rem; color: rgba(255,255,255,0.3); margin-top: 5px; transition: color 0.3s; }
+    .char-counter.ok   { color: #4ade80; }
+    .char-counter.warn { color: #f7971e; }
+    .ct-hint { font-size: 0.78rem; color: rgba(255,255,255,0.38); margin-top: 8px; }
+
+    .btn-submit-ct {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      border: none; border-radius: 50px; color: #222;
+      font-weight: 700; font-size: 0.97rem; padding: 11px 36px;
+      transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+    }
+    .btn-submit-ct:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(247,151,30,0.5); }
+
+    .btn-next {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border: none; border-radius: 50px; color: #fff;
+      font-weight: 700; font-size: 0.97rem; padding: 11px 36px;
+      text-decoration: none; display: inline-block;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.5); color: #fff; }
+
+    .btn-home {
+      background: transparent; border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 50px; color: rgba(255,255,255,0.65);
+      font-size: 0.88rem; padding: 9px 24px; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-home:hover { border-color: #fff; color: #fff; }
+
+    /* ── Result panel ─────────────────────────────────────────────────────── */
+    .result-panel {
+      border-radius: 16px; padding: 28px 30px; margin-top: 0;
+    }
+    .result-panel.full     { background: rgba(16,185,129,0.12);  border: 1.5px solid #10b981; }
+    .result-panel.inter    { background: rgba(245,158,11,0.12);  border: 1.5px solid #facc15; }
+    .result-panel.partial  { background: rgba(251,146,60,0.12);  border: 1.5px solid #fb923c; }
+    .result-panel.incorrect{ background: rgba(248,113,113,0.12); border: 1.5px solid #f87171; }
+
+    .result-score-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; flex-shrink: 0;
+    }
+    .result-score-circle.full     { background: rgba(16,185,129,0.25);  border: 3px solid #10b981; color: #4ade80; }
+    .result-score-circle.inter    { background: rgba(245,158,11,0.25);  border: 3px solid #facc15; color: #fde047; }
+    .result-score-circle.partial  { background: rgba(251,146,60,0.25);  border: 3px solid #fb923c; color: #fdba74; }
+    .result-score-circle.incorrect{ background: rgba(248,113,113,0.25); border: 3px solid #f87171; color: #fca5a5; }
+
+    .result-score-circle .rs-num { font-size: 1.5rem; line-height: 1; }
+    .result-score-circle .rs-tot { font-size: 0.72rem; opacity: 0.8; }
+
+    .fb-label { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .fb-label.full     { color: #4ade80; }
+    .fb-label.inter    { color: #fde047; }
+    .fb-label.partial  { color: #fdba74; }
+    .fb-label.incorrect{ color: #fca5a5; }
+
+    .sim-text { font-size: 0.8rem; color: rgba(255,255,255,0.45); }
+
+    /* ── Error box ────────────────────────────────────────────────────────── */
+    .error-box {
+      background: rgba(248,113,113,0.1);
+      border: 1.5px solid rgba(248,113,113,0.4);
+      border-radius: 12px; padding: 14px 18px; margin-top: 14px;
+    }
+    .error-box .err-title {
+      font-size: 0.78rem; font-weight: 700; color: #f87171;
+      text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;
+    }
+    .err-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(0,0,0,0.25); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 8px; font-size: 0.83rem;
+    }
+    .err-item:last-child { margin-bottom: 0; }
+    .err-type {
+      background: rgba(248,113,113,0.25); border: 1px solid #f87171;
+      border-radius: 6px; padding: 2px 8px; color: #fca5a5;
+      font-weight: 700; font-size: 0.72rem; white-space: nowrap; flex-shrink: 0;
+    }
+    .err-msg { color: rgba(255,255,255,0.75); line-height: 1.5; }
+    .err-line { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+    /* ── Answer comparison ─────────────────────────────────────────────── */
+    .ans-compare { margin-top: 16px; }
+    .ans-block {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .ans-block-title {
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px;
+    }
+    .ans-block-title.your  { color: #a0cfff; }
+    .ans-block-title.model { color: #4ade80; }
+    .ans-block pre {
+      background: rgba(0,0,0,0.35); border-radius: 8px;
+      padding: 10px 14px; font-size: 0.8rem; color: #e2e8f0;
+      white-space: pre-wrap; word-break: break-word; margin: 0;
+      font-family: 'Courier New', monospace;
+    }
+    .ans-block p { font-size: 0.85rem; color: rgba(255,255,255,0.75); margin: 0; line-height: 1.6; }
+
+    /* Loading overlay */
+    .ct-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72); z-index: 9999;
+      align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    }
+    .ct-overlay.show { display: flex; }
+    .ct-spinner {
+      width: 54px; height: 54px;
+      border: 4px solid rgba(255,210,0,0.2); border-top-color: #ffd200;
+      border-radius: 50%; animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ct-overlay-text { color: #ffd200; font-size: 0.95rem; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="ct-overlay" id="loadingOverlay">
+  <div class="ct-spinner"></div>
+  <div class="ct-overlay-text">Evaluating your answer…</div>
+</div>
+
+<div class="container py-4" style="max-width: 760px;">
+
+  <!-- ── Progress section ─────────────────────────────────────────────────── -->
+  <div class="ct-progress-wrap">
+    <div class="ct-progress-label">
+      <span>Creativity Test &nbsp;·&nbsp; <strong>{{ subject }}</strong></span>
+      <span class="q-num">{{ question.question_number }} / {{ total_in_batch }}</span>
+    </div>
+    {% widthratio question.question_number total_in_batch 100 as pct %}
+    <div class="progress">
+      <div class="progress-bar" role="progressbar" style="width: {{ pct }}%;"></div>
+    </div>
+    <div class="step-dots mt-2">
+      {% for i in total_range %}
+        {% if i < answered_count %}
+          <div class="dot answered">{{ i }}</div>
+        {% elif i == question.question_number %}
+          <div class="dot current">{{ i }}</div>
+        {% else %}
+          <div class="dot upcoming">{{ i }}</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ── Question card ─────────────────────────────────────────────────────── -->
+  <div class="ct-card">
+    <div class="ct-badge">✦ Question {{ question.question_number }}</div>
+    <p class="ct-subject-line">
+      <i class="bi bi-book me-1"></i>Subject: <strong>{{ subject }}</strong>
+    </p>
+    <div class="ct-question-text">{{ question.question }}</div>
+    <div class="ct-marks-badge">
+      <i class="bi bi-star-fill"></i>
+      Total Marks: {{ question.total_marks }}
+    </div>
+
+    {% if result %}
+      <!-- ── RESULT MODE: show evaluation result ─────────────────────────── -->
+      {% if result.feedback == 'Full Correct' %}
+        {% with cls="full" icon="✓" %}
+        <div class="result-panel {{ cls }}">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="result-score-circle {{ cls }}">
+              <span class="rs-num">{{ result.marks_obtained|floatformat:0 }}</span>
+              <span class="rs-tot">/ {{ question.total_marks }}</span>
+            </div>
+            <div>
+              <div class="fb-label {{ cls }}">{{ icon }} Full Correct</div>
+              <div class="sim-text">Similarity score: {{ result.similarity_score|floatformat:2 }}</div>
+            </div>
+          </div>
+        {% endwith %}
+      {% elif result.feedback == 'Intermediate' %}
+        {% with cls="inter" icon="◐" %}
+        <div class="result-panel {{ cls }}">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="result-score-circle {{ cls }}">
+              <span class="rs-num">{{ result.marks_obtained|floatformat:0 }}</span>
+              <span class="rs-tot">/ {{ question.total_marks }}</span>
+            </div>
+            <div>
+              <div class="fb-label {{ cls }}">{{ icon }} Intermediate</div>
+              <div class="sim-text">Similarity score: {{ result.similarity_score|floatformat:2 }}</div>
+            </div>
+          </div>
+        {% endwith %}
+      {% elif result.feedback == 'Partial' %}
+        {% with cls="partial" icon="◑" %}
+        <div class="result-panel {{ cls }}">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="result-score-circle {{ cls }}">
+              <span class="rs-num">{{ result.marks_obtained|floatformat:0 }}</span>
+              <span class="rs-tot">/ {{ question.total_marks }}</span>
+            </div>
+            <div>
+              <div class="fb-label {{ cls }}">{{ icon }} Partial</div>
+              <div class="sim-text">Similarity score: {{ result.similarity_score|floatformat:2 }}</div>
+            </div>
+          </div>
+        {% endwith %}
+      {% else %}
+        {% with cls="incorrect" icon="✗" %}
+        <div class="result-panel {{ cls }}">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="result-score-circle {{ cls }}">
+              <span class="rs-num">{{ result.marks_obtained|floatformat:0 }}</span>
+              <span class="rs-tot">/ {{ question.total_marks }}</span>
+            </div>
+            <div>
+              <div class="fb-label {{ cls }}">{{ icon }} Incorrect</div>
+              <div class="sim-text">Similarity score: {{ result.similarity_score|floatformat:2 }}</div>
+            </div>
+          </div>
+        {% endwith %}
+      {% endif %}
+
+        <!-- Code errors if any -->
+        {% if code_errors %}
+        <div class="error-box">
+          <div class="err-title"><i class="bi bi-bug-fill me-1"></i>Code Errors Detected</div>
+          {% for err in code_errors %}
+          <div class="err-item">
+            <span class="err-type">{{ err.type }}</span>
+            <div>
+              <div class="err-msg">{{ err.message }}</div>
+              {% if err.line != '?' %}
+              <div class="err-line">Line {{ err.line }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Answer comparison -->
+        <div class="ans-compare">
+          <div class="ans-block">
+            <div class="ans-block-title your"><i class="bi bi-person-fill me-1"></i>Your Answer</div>
+            <pre>{{ result.student_answer }}</pre>
+          </div>
+          <div class="ans-block">
+            <div class="ans-block-title model"><i class="bi bi-check2-circle me-1"></i>Model Answer</div>
+            <pre>{{ question.model_answer }}</pre>
+          </div>
+        </div>
+
+      </div><!-- end result-panel -->
+
+      <!-- ── XP earned this question ──────────────────────────────────────── -->
+      {% if q_xp %}
+      <div style="display:flex;align-items:center;gap:14px;margin-top:18px;
+                  background:linear-gradient(135deg,rgba(250,204,21,.13),rgba(251,146,60,.13));
+                  border:1px solid rgba(250,204,21,.4);border-radius:14px;padding:14px 20px;
+                  flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:1.5rem;">⚡</span>
+          <div>
+            <div style="font-size:1.1rem;font-weight:800;
+                        background:linear-gradient(90deg,#facc15,#fb923c);
+                        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+                        background-clip:text;line-height:1;">+{{ q_xp }} XP</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,.45);margin-top:1px;">earned this question</div>
+          </div>
+        </div>
+        <div style="width:1px;height:36px;background:rgba(255,255,255,.12);flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:700;color:#fde68a;">Total XP this test: {{ total_xp_so_far }}</div>
+          <div style="font-size:0.72rem;color:rgba(255,255,255,.4);">{{ answered_count }} of {{ total_in_batch }} answered</div>
+        </div>
+      </div>
+      {% else %}
+      <div style="display:flex;align-items:center;gap:10px;margin-top:18px;
+                  background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);
+                  border-radius:14px;padding:12px 18px;">
+        <span style="font-size:1.2rem;">❌</span>
+        <div>
+          <div style="font-size:0.85rem;font-weight:600;color:#fca5a5;">No XP earned for this question</div>
+          <div style="font-size:0.72rem;color:rgba(255,255,255,.4);">Answer correctly to earn +5 XP per question</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Next / Finish button -->
+      <div class="d-flex align-items-center gap-3 mt-4 flex-wrap">
+        {% if next_q %}
+          <a href="/generate/?q={{ next_q.id }}" class="btn-next">
+            <i class="bi bi-arrow-right-circle me-2"></i>Next Question
+          </a>
+        {% else %}
+          <a href="/generate/summary/?batch={{ batch_id }}" class="btn-next">
+            <i class="bi bi-flag-fill me-2"></i>View Final Results
+          </a>
+        {% endif %}
+        <a href="/home/" class="btn-home">
+          <i class="bi bi-house-door me-1"></i>Home
+        </a>
+      </div>
+
+    {% else %}
+      <!-- ── QUESTION MODE: show answer form ──────────────────────────────── -->
+      <form method="POST" action="/generate/" id="answerForm">
+        {% csrf_token %}
+        <input type="hidden" name="question_id" value="{{ question.id }}">
+
+        <div class="ct-answer-label">
+          <i class="bi bi-pencil-square me-1"></i>Write Your Answer
+        </div>
+        <textarea
+          class="ct-textarea"
+          name="answer"
+          id="answerTA"
+          placeholder="Write your code here… e.g. def factorial(n): ..."
+          required
+          minlength="10"
+          maxlength="2000"
+        ></textarea>
+        <div class="char-counter" id="charCounter">0 / 2000</div>
+        <p class="ct-hint">
+          <i class="bi bi-info-circle me-1"></i>
+          Your answer is evaluated using AI — partial, intermediate, and full marks are awarded based on how well your answer matches the expected solution.
+        </p>
+        <div class="d-flex align-items-center gap-3 mt-4 flex-wrap">
+          <button type="submit" class="btn-submit-ct" id="submitBtn">
+            {% if question.question_number == total_in_batch %}
+              <i class="bi bi-flag-fill me-2"></i>Submit Final Answer
+            {% else %}
+              <i class="bi bi-arrow-right-circle me-2"></i>Submit & Evaluate
+            {% endif %}
+          </button>
+          <a href="/home/" class="btn-home">
+            <i class="bi bi-house-door me-1"></i>Home
+          </a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+
+  <!-- ── Scoring guide ─────────────────────────────────────────────────────── -->
+  <div class="ct-card mt-4" style="padding: 22px 30px;">
+    <h6 class="mb-3" style="color:#ffd200; font-weight:600; font-size:0.88rem;">
+      <i class="bi bi-bar-chart-fill me-2"></i>Scoring Guide
+    </h6>
+    <div class="row g-2">
+      {% for label, pct, color, bg, sim in scoring_guide %}
+      <div class="col-6 col-md-3">
+        <div style="background:{{ bg }}; border:1px solid {{ color }}; border-radius:10px; padding:10px; text-align:center; opacity:0.85;">
+          <div style="color:{{ color }}; font-weight:700; font-size:1rem;">{{ pct }}</div>
+          <div style="font-size:0.73rem; color:rgba(255,255,255,0.65);">{{ label }}</div>
+          <div style="font-size:0.7rem; color:rgba(255,255,255,0.38);">{{ sim }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+  const ta = document.getElementById('answerTA');
+  const cc = document.getElementById('charCounter');
+  if (ta) {
+    ta.addEventListener('input', function () {
+      const n = this.value.length;
+      cc.textContent = n + ' / 2000';
+      cc.className = 'char-counter';
+      if (n >= 10)  cc.classList.add('ok');
+      if (n > 1800) { cc.classList.remove('ok'); cc.classList.add('warn'); }
+    });
+  }
+  const form = document.getElementById('answerForm');
+  if (form) {
+    form.addEventListener('submit', function () {
+      if (ta && ta.value.trim().length >= 10) {
+        document.getElementById('loadingOverlay').classList.add('show');
+      }
+    });
+  }
+</script>
+</body>
+</html>

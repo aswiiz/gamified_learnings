@@ -1,0 +1,263 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Creativity Test History – Gamified Learning</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      padding-top: 70px;
+      padding-bottom: 60px;
+    }
+
+    .hist-header {
+      margin-bottom: 28px;
+    }
+
+    .hist-header h4 {
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .hist-header p {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.83rem;
+      margin: 0;
+    }
+
+    .btn-take {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      border: none;
+      border-radius: 50px;
+      color: #222;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 28px;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .btn-take:hover { transform: translateY(-2px); color: #222; }
+
+    .batch-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+      transition: border-color 0.2s;
+    }
+
+    .batch-card:hover { border-color: rgba(255,210,0,0.35); }
+
+    .batch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .batch-subject {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .batch-date {
+      font-size: 0.76rem;
+      color: rgba(255,255,255,0.38);
+    }
+
+    .batch-score {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffd200;
+    }
+
+    .batch-score-label {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .q-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.83rem;
+    }
+
+    .q-mini-q {
+      color: rgba(255,255,255,0.7);
+      /* clamp to 1 line */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+
+    .q-mini-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .fb-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 50px;
+    }
+
+    .fb-full      { background:rgba(16,185,129,0.2);  color:#4ade80; border:1px solid rgba(16,185,129,0.35); }
+    .fb-inter     { background:rgba(245,158,11,0.2);  color:#facc15; border:1px solid rgba(245,158,11,0.35); }
+    .fb-partial   { background:rgba(251,146,60,0.2);  color:#fb923c; border:1px solid rgba(251,146,60,0.35); }
+    .fb-incorrect { background:rgba(248,113,113,0.2); color:#f87171; border:1px solid rgba(248,113,113,0.35); }
+
+    .q-marks { font-size: 0.82rem; font-weight: 700; color: #ffd200; white-space: nowrap; }
+
+    .toggle-detail {
+      font-size: 0.78rem;
+      color: #a0cfff;
+      cursor: pointer;
+      margin-top: 12px;
+      display: inline-block;
+    }
+
+    .toggle-detail:hover { text-decoration: underline; }
+
+    .detail-rows { display: none; }
+    .detail-rows.show { display: block; }
+
+    .empty-wrap {
+      text-align: center;
+      padding: 70px 20px;
+    }
+
+    .empty-wrap i { font-size: 3.5rem; color: rgba(255,255,255,0.12); display: block; margin-bottom: 14px; }
+    .empty-wrap p { color: rgba(255,255,255,0.4); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<div class="container py-4" style="max-width: 860px;">
+
+  <div class="hist-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+      <h4>Creativity Test History</h4>
+      <p>{{ student.name }}</p>
+    </div>
+    <a href="/generate/" class="btn-take">
+      <i class="bi bi-lightning-charge me-1"></i>New Test
+    </a>
+  </div>
+
+  {% if batch_list %}
+    {% for batch in batch_list %}
+    <div class="batch-card">
+
+      <!-- Batch header -->
+      <div class="batch-top">
+        <div>
+          <div class="batch-subject">
+            <i class="bi bi-book me-1" style="color:#a0cfff;"></i>{{ batch.subject }}
+          </div>
+          <div class="batch-date">{{ batch.attempted_at|date:"M d, Y · H:i" }}</div>
+        </div>
+        <div class="text-end">
+          <div class="batch-score">{{ batch.total_score|floatformat:1 }} / {{ batch.total_possible }}</div>
+          <div class="batch-score-label">
+            {% widthratio batch.total_score batch.total_possible 100 as bpct %}
+            {{ bpct }}% · {{ batch.results|length }} questions
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggle questions detail -->
+      <span class="toggle-detail" onclick="toggleBatch('{{ batch.batch_id }}')">
+        <i class="bi bi-chevron-down me-1"></i>View all questions
+      </span>
+
+      <div class="detail-rows" id="batch-{{ batch.batch_id }}">
+        {% for r in batch.results %}
+        <div class="q-mini">
+          <div class="q-mini-q">
+            <span style="color:#ffd200; font-weight:700;">Q{{ r.question.question_number }}.</span>
+            {{ r.question.question|truncatechars:80 }}
+          </div>
+          <div class="q-mini-right">
+            {% if r.feedback == 'Full Correct' %}
+              <span class="fb-pill fb-full">Full</span>
+            {% elif r.feedback == 'Intermediate' %}
+              <span class="fb-pill fb-inter">Inter</span>
+            {% elif r.feedback == 'Partial' %}
+              <span class="fb-pill fb-partial">Partial</span>
+            {% else %}
+              <span class="fb-pill fb-incorrect">✗</span>
+            {% endif %}
+            <span class="q-marks">{{ r.marks_obtained|floatformat:1 }}/{{ r.question.total_marks }}</span>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="mt-2 text-end">
+          <a href="/generate/summary/?batch={{ batch.batch_id }}"
+             style="font-size:0.8rem; color:#a0cfff; text-decoration:none;">
+            <i class="bi bi-arrow-up-right-square me-1"></i>Full Summary
+          </a>
+        </div>
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <div class="batch-card">
+      <div class="empty-wrap">
+        <i class="bi bi-journal-x"></i>
+        <h5 style="color:rgba(255,255,255,0.5);">No attempts yet</h5>
+        <p>Take your first creativity test to see results here.</p>
+        <a href="/generate/" class="btn-take mt-2">
+          <i class="bi bi-lightning-charge me-2"></i>Start Now
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="mt-2">
+    <a href="/home/" style="color:rgba(255,255,255,0.4); text-decoration:none; font-size:0.83rem;">
+      <i class="bi bi-arrow-left me-1"></i>Back to Home
+    </a>
+  </div>
+
+</div>
+
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+  function toggleBatch(batchId) {
+    const el = document.getElementById('batch-' + batchId);
+    el.classList.toggle('show');
+  }
+</script>
+</body>
+</html>

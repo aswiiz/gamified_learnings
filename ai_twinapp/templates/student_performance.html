@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Performance – {{ student.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+      color:#fff; padding:30px 20px;
+    }
+
+    /* ── Top bar ── */
+    .top-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:30px; flex-wrap:wrap; gap:10px;
+    }
+    .top-bar h1 { font-size:24px; font-weight:700; }
+    .top-bar .meta { font-size:13px; color:#aaa; margin-top:4px; }
+    .back-btn {
+      background:rgba(255,255,255,0.15); color:#fff;
+      padding:9px 18px; border-radius:8px; text-decoration:none;
+      font-size:14px; backdrop-filter:blur(5px); transition:background 0.2s;
+    }
+    .back-btn:hover { background:rgba(255,255,255,0.3); }
+
+    /* ── Summary row ── */
+    .summary-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:28px; }
+    .summary-card {
+      flex:1; min-width:160px;
+      background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+      border-radius:14px; padding:16px 20px; backdrop-filter:blur(10px);
+      display:flex; align-items:center; gap:14px;
+    }
+    .summary-icon {
+      width:44px; height:44px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px; flex-shrink:0;
+    }
+    .summary-icon.blue   { background:rgba(0,216,255,0.15);  color:#00d8ff; }
+    .summary-icon.green  { background:rgba(34,197,94,0.15);   color:#4ade80; }
+    .summary-icon.orange { background:rgba(249,115,22,0.15);  color:#fb923c; }
+    .summary-label { font-size:11px; color:#aaa; text-transform:uppercase; letter-spacing:.05em; }
+    .summary-value { font-size:20px; font-weight:700; margin-top:2px; }
+
+    /* ── Subject card ── */
+    .subject-card {
+      background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+      border-radius:16px; margin-bottom:18px; overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+    .subject-header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 22px; cursor:pointer; gap:12px; flex-wrap:wrap;
+      transition:background 0.2s;
+    }
+    .subject-header:hover { background:rgba(255,255,255,0.05); }
+    .subject-title-row { display:flex; align-items:center; gap:12px; }
+    .subject-icon {
+      width:40px; height:40px; border-radius:10px;
+      background:linear-gradient(135deg,#2575fc,#6a11cb);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .subject-name { font-size:16px; font-weight:600; }
+    .subject-meta { font-size:12px; color:#aaa; margin-top:2px; }
+
+    /* chips */
+    .chip-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .chip {
+      border-radius:20px; padding:4px 14px; font-size:12px; font-weight:600;
+      white-space:nowrap;
+    }
+    .chip.blue   { background:rgba(0,216,255,0.12);  border:1px solid rgba(0,216,255,0.3);  color:#00d8ff; }
+    .chip.green  { background:rgba(34,197,94,0.15);  border:1px solid rgba(34,197,94,0.4);  color:#4ade80; }
+    .chip.orange { background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.4); color:#fb923c; }
+    .toggle-icon { font-size:14px; color:#aaa; transition:transform 0.25s; }
+    .subject-card.open .toggle-icon { transform:rotate(180deg); }
+
+    /* ── Detail panel ── */
+    .subject-detail { display:none; padding:0 22px 18px; }
+    .subject-card.open .subject-detail { display:block; }
+
+    /* ── Question-type block ── */
+    .qtype-block { margin-bottom:20px; }
+    .qtype-title {
+      font-size:13px; font-weight:700; color:#00d8ff;
+      text-transform:uppercase; letter-spacing:.06em;
+      margin-bottom:10px; padding-bottom:6px;
+      border-bottom:1px solid rgba(0,216,255,0.2);
+    }
+    .qtype-title i { margin-right:6px; }
+
+    /* ── Performance table ── */
+    .perf-table-wrap { border-radius:10px; overflow:hidden; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    thead th {
+      background:rgba(255,255,255,0.08); padding:10px 14px;
+      text-align:left; font-size:12px; text-transform:uppercase;
+      letter-spacing:.05em; color:#aaa;
+    }
+    tbody tr { border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:rgba(255,255,255,0.04); }
+    tbody td { padding:10px 14px; vertical-align:middle; }
+
+    .level-badge {
+      display:inline-block; padding:3px 10px; border-radius:12px;
+      font-size:11px; font-weight:700;
+    }
+    .level-1 { background:rgba(99,102,241,0.25);  color:#818cf8; border:1px solid #818cf8; }
+    .level-2 { background:rgba(236,72,153,0.25);  color:#f472b6; border:1px solid #f472b6; }
+    .level-3 { background:rgba(234,179,8,0.25);   color:#facc15; border:1px solid #facc15; }
+
+    .score-bar-wrap { display:flex; align-items:center; gap:10px; }
+    .score-bar-bg {
+      flex:1; height:6px; background:rgba(255,255,255,0.1);
+      border-radius:10px; overflow:hidden; min-width:60px;
+    }
+    .score-bar-fill { height:100%; border-radius:10px; }
+    .score-text { font-size:13px; font-weight:600; white-space:nowrap; }
+    .time-cell  { font-size:13px; color:#aac4e8; }
+
+    /* ── Consolidated score section ── */
+    .consolidated-section { margin-bottom: 28px; }
+    .consolidated-section h2 {
+      font-size: 15px; font-weight: 700; color: #a5b4fc;
+      text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .cons-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 14px; padding: 18px 20px;
+      backdrop-filter: blur(10px);
+      position: relative; overflow: hidden;
+    }
+    .cons-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+    }
+    .cons-subject { font-size: 12px; color: #818cf8; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+    .cons-unit { font-size: 14px; font-weight: 700; margin-bottom: 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cons-module { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+    .cons-score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .cons-score-big { font-size: 26px; font-weight: 700;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .cons-score-label { font-size: 11px; color: #94a3b8; }
+    .cons-bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.1);
+      border-radius: 6px; overflow: hidden; }
+    .cons-bar-fill { height: 100%; border-radius: 6px;
+      background: linear-gradient(90deg, #6366f1, #22d3ee); }
+    .cons-types { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cons-type-chip {
+      font-size: 10px; font-weight: 600; padding: 2px 10px;
+      border-radius: 12px; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .cons-type-chip.done {
+      background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #4ade80;
+    }
+    .cons-type-chip.pending {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #64748b;
+    }
+    .cons-updated { font-size: 11px; color: #475569; margin-top: 8px; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align:center; padding:60px 20px; color:#aaa; font-size:15px; }
+    .empty-state i { font-size:44px; display:block; margin-bottom:12px; color:#555; }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="top-bar">
+  <div>
+    <h1><i class="fas fa-chart-bar" style="color:#00d8ff;margin-right:10px;"></i>My Performance</h1>
+    <div class="meta">{{ student.name }} &nbsp;|&nbsp; Sem {{ student.semester }} &nbsp;|&nbsp; {{ student.course }}</div>
+  </div>
+  <a href="/home/" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+</div>
+
+<!-- Overall summary -->
+<div class="summary-row">
+  <div class="summary-card">
+    <div class="summary-icon blue"><i class="fas fa-book-open"></i></div>
+    <div>
+      <div class="summary-label">Subjects Attempted</div>
+      <div class="summary-value">{{ subjects|length }}</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon green"><i class="fas fa-star"></i></div>
+    <div>
+      <div class="summary-label">Quiz Score</div>
+      <div class="summary-value">{{ total_score }} / {{ total_possible }}</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon orange"><i class="fas fa-clock"></i></div>
+    <div>
+      <div class="summary-label">Total Time Taken</div>
+      <div class="summary-value">{{ total_time }}s</div>
+    </div>
+  </div>
+  <div class="summary-card" style="border-color:rgba(250,204,21,0.4);background:rgba(250,204,21,0.07);">
+    <div class="summary-icon" style="background:rgba(250,204,21,0.15);color:#facc15;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+      <i class="fas fa-trophy"></i>
+    </div>
+    <div>
+      <div class="summary-label" style="color:#facc15;">Grand Total Score</div>
+      <div class="summary-value" style="color:#facc15;">{{ grand_score }} / {{ grand_possible }}</div>
+    </div>
+  </div>
+  <div class="summary-card" style="border-color:rgba(96,207,255,0.4);background:rgba(96,207,255,0.07);">
+    <div class="summary-icon" style="background:rgba(96,207,255,0.15);color:#60cfff;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+      ⚡
+    </div>
+    <div>
+      <div class="summary-label" style="color:#60cfff;">Total XP</div>
+      <div class="summary-value" style="color:#60cfff;">{{ total_xp }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Grand total banner -->
+{% if grand_possible > 0 %}
+<div style="background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(250,204,21,0.1));border:1px solid rgba(250,204,21,0.3);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div style="font-size:2rem;line-height:1;">📊</div>
+    <div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.4);margin-bottom:3px;">Overall Performance</div>
+      <div style="font-size:1.6rem;font-weight:800;background:linear-gradient(90deg,#facc15,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        {{ grand_score }} / {{ grand_possible }}
+      </div>
+    </div>
+  </div>
+  <div style="flex:1;min-width:200px;max-width:300px;">
+    {% widthratio grand_score grand_possible 100 as gpct %}
+    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px;">
+      <span style="font-size:22px;font-weight:800;color:#facc15;">{{ gpct }}%</span>
+    </div>
+    <div style="height:8px;background:rgba(255,255,255,0.1);border-radius:20px;overflow:hidden;">
+      <div style="width:{{ gpct }}%;height:100%;border-radius:20px;background:linear-gradient(90deg,#facc15,#fb923c);"></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Weekly performance section -->
+{% if weekly_list %}
+<div style="margin-bottom:28px;">
+  <h2 style="font-size:15px;font-weight:700;color:#a5b4fc;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+    <i class="fas fa-calendar-week" style="color:#facc15;"></i> Weekly Performance
+  </h2>
+
+  <!-- Bar chart -->
+  <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 24px;margin-bottom:20px;">
+    <canvas id="weeklyBarChart" height="90"></canvas>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+  (function(){
+    var labels  = [{% for w in weekly_list %}"{{ w.label }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+    var scores  = [{% for w in weekly_list %}{{ w.score }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    var poss    = [{% for w in weekly_list %}{{ w.possible }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    var xpArr   = [{% for w in weekly_list %}{{ w.xp }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    var pcts    = [{% for w in weekly_list %}{{ w.pct }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+    var ctx = document.getElementById('weeklyBarChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Score',
+            data: scores,
+            backgroundColor: 'rgba(99,102,241,0.75)',
+            borderColor: '#818cf8',
+            borderWidth: 1.5,
+            borderRadius: 7,
+            order: 1,
+          },
+          {
+            label: 'Possible',
+            data: poss,
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            borderColor: 'rgba(255,255,255,0.18)',
+            borderWidth: 1,
+            borderRadius: 7,
+            order: 2,
+          },
+          {
+            label: 'XP ÷ 10',
+            data: xpArr.map(function(x){ return x / 10; }),
+            backgroundColor: 'rgba(250,204,21,0.65)',
+            borderColor: '#facc15',
+            borderWidth: 1.5,
+            borderRadius: 7,
+            order: 3,
+          },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            labels: { color: '#94a3b8', font: { size: 11 }, padding: 16 }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                if (ctx.dataset.label === 'XP ÷ 10')
+                  return 'XP: ' + (ctx.raw * 10);
+                if (ctx.dataset.label === 'Possible')
+                  return 'Max: ' + ctx.raw;
+                return 'Score: ' + ctx.raw + '  (' + pcts[ctx.dataIndex] + '%)';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#94a3b8', font: { size: 11 } },
+            grid:  { color: 'rgba(255,255,255,0.05)' }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#94a3b8', font: { size: 11 } },
+            grid:  { color: 'rgba(255,255,255,0.05)' }
+          }
+        }
+      }
+    });
+  })();
+  </script>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+    {% for w in weekly_list %}
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(250,204,21,0.25);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;">
+      <!-- top accent -->
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:14px 14px 0 0;"></div>
+
+      <!-- header row -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#fde68a;">{{ w.label }}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:1px;">{{ w.date_range }}</div>
+        </div>
+        <div style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;color:#facc15;">
+          {{ w.pct }}%
+        </div>
+      </div>
+
+      <!-- score bar -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;">
+          <div style="width:{{ w.pct }}%;height:100%;border-radius:6px;background:linear-gradient(90deg,#facc15,#fb923c);"></div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:#fde68a;min-width:60px;text-align:right;">{{ w.score }} / {{ w.possible }}</span>
+      </div>
+
+      <!-- stats grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#60cfff;">⚡ {{ w.xp }}</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">XP Earned</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#4ade80;">{{ w.levels }}</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Levels Done</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#fb923c;">{{ w.time }}s</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Time Spent</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#a78bfa;">{{ w.subjects }}</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Subject{{ w.subjects|pluralize }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#f472b6;">{{ w.types }}</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Q-Type{{ w.types|pluralize }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:800;color:#38bdf8;">{{ w.attempts }}</div>
+          <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Attempts</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Consolidated scores section -->
+{% if consolidated_scores %}
+<div class="consolidated-section">
+  <h2><i class="fas fa-trophy" style="color:#facc15;"></i> Consolidated Scores — All Question Types</h2>
+  <div class="cons-grid">
+    {% for cs in consolidated_scores %}
+    <div class="cons-card">
+      <div class="cons-subject">{{ cs.subject }}</div>
+      <div class="cons-unit" title="{{ cs.unit_name }}">{{ cs.unit_name }}</div>
+      {% if cs.module_name %}
+      <div class="cons-module"><i class="fas fa-layer-group" style="margin-right:4px;font-size:10px;"></i>{{ cs.module_name }}</div>
+      {% endif %}
+      <div class="cons-score-row">
+        <div>
+          <div class="cons-score-big">{{ cs.total_score|floatformat:1 }}<span style="font-size:14px;color:#94a3b8;-webkit-text-fill-color:#94a3b8;"> / {{ cs.total_possible|floatformat:1 }}</span></div>
+          <div class="cons-score-label">Consolidated Score</div>
+        </div>
+        <div class="cons-bar-bg" style="flex:1;">
+          {% if cs.total_possible > 0 %}
+          {% widthratio cs.total_score cs.total_possible 100 as cons_pct %}
+          <div class="cons-bar-fill" style="width:{{ cons_pct }}%;"></div>
+          {% else %}
+          <div class="cons-bar-fill" style="width:0%;"></div>
+          {% endif %}
+        </div>
+        <span style="font-size:12px;font-weight:700;color:#60cfff;min-width:34px;text-align:right;">
+          {% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 %}%{% else %}0%{% endif %}
+        </span>
+      </div>
+      <div class="cons-types">
+        {% with done_list=cs.types_completed %}
+        {% for code, label in types_list %}
+        {% if code in done_list %}
+        <span class="cons-type-chip done"><i class="fas fa-check" style="margin-right:3px;font-size:9px;"></i>{{ label }}</span>
+        {% else %}
+        <span class="cons-type-chip pending">{{ label }}</span>
+        {% endif %}
+        {% endfor %}
+        {% endwith %}
+      </div>
+      <div class="cons-updated"><i class="fas fa-clock" style="margin-right:4px;"></i>Updated {{ cs.updated_at|date:"d M Y, g:i a" }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Per-subject cards -->
+{% if subjects %}
+  {% for subject, type_map in subjects.items %}
+  <div class="subject-card" id="subj-{{ forloop.counter }}">
+
+    <div class="subject-header" onclick="toggleCard('subj-{{ forloop.counter }}')">
+      <div class="subject-title-row">
+        <div class="subject-icon"><i class="fas fa-book"></i></div>
+        <div>
+          <div class="subject-name">{{ subject }}</div>
+          <div class="subject-meta">{{ type_map|length }} question type{{ type_map|length|pluralize }}</div>
+        </div>
+      </div>
+      <div class="chip-row">
+        <span class="chip blue">
+          <i class="fas fa-layer-group" style="margin-right:4px;font-size:10px;"></i>
+          {{ type_map|length }} type{{ type_map|length|pluralize }}
+        </span>
+        <i class="fas fa-chevron-down toggle-icon"></i>
+      </div>
+    </div>
+
+    <div class="subject-detail">
+      {% for q_type, perfs in type_map.items %}
+      <div class="qtype-block">
+        <div class="qtype-title">
+          <i class="fas fa-question-circle"></i>{{ q_type }}
+        </div>
+        <div class="perf-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Level</th>
+                <th>Score</th>
+                <th>Time Taken</th>
+                <th>Attempted At</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in perfs %}
+              <tr>
+                <td>
+                  <span class="level-badge level-{{ p.level }}">
+                    {% if p.level == 1 %}Beginner
+                    {% elif p.level == 2 %}Intermediate
+                    {% else %}Advanced
+                    {% endif %}
+                  </span>
+                </td>
+                <td>
+                  <div class="score-bar-wrap">
+                    <div class="score-bar-bg">
+                      <div class="score-bar-fill"
+                           style="width:{% if p.total > 0 %}{% widthratio p.score p.total 100 %}{% else %}0{% endif %}%;
+                                  background:linear-gradient(90deg,#2575fc,#6a11cb);">
+                      </div>
+                    </div>
+                    <span class="score-text">{{ p.score }}/{{ p.total }}</span>
+                  </div>
+                </td>
+                <td class="time-cell">{{ p.time_taken }}s</td>
+                <td class="time-cell">{{ p.attempted_at|date:"d M Y, g:i a" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+  {% endfor %}
+
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-chart-bar"></i>
+    You haven't attempted any quiz yet. Start practicing to see your performance here!
+  </div>
+{% endif %}
+
+<script>
+  function toggleCard(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+</script>
+</body>
+</html>

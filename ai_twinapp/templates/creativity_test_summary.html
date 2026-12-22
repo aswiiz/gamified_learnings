@@ -1,0 +1,348 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Creativity Test Summary – Gamified Learning</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      padding-top: 70px;
+      padding-bottom: 60px;
+    }
+
+    /* ── Score banner ───────────────────────────────────────────────────── */
+    .score-banner {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      padding: 36px 30px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 10px 40px rgba(247,151,30,0.45);
+    }
+
+    .score-circle .snum { font-size: 2.1rem; font-weight: 800; color: #222; line-height: 1; }
+    .score-circle .stot { font-size: 0.82rem; color: #555; margin-top: 3px; font-weight: 600; }
+
+    .banner-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .banner-sub   { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+
+    .stat-grid { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+
+    .stat-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 22px;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .stat-box .sv { font-size: 1.4rem; font-weight: 700; color: #ffd200; }
+    .stat-box .sl { font-size: 0.72rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Table card ──────────────────────────────────────────────────────── */
+    .result-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffd200;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 16px;
+    }
+
+    .q-row {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .q-row:hover { border-color: rgba(255,210,0,0.35); }
+
+    .q-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255,210,0,0.15);
+      border: 1px solid rgba(255,210,0,0.4);
+      color: #ffd200;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .q-text {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.5;
+      /* clamp to 2 lines */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .fb-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 2px 10px;
+      border-radius: 50px;
+    }
+
+    .fb-full      { background:rgba(16,185,129,0.2);  color:#4ade80; border:1px solid rgba(16,185,129,0.4); }
+    .fb-inter     { background:rgba(245,158,11,0.2);  color:#facc15; border:1px solid rgba(245,158,11,0.4); }
+    .fb-partial   { background:rgba(251,146,60,0.2);  color:#fb923c; border:1px solid rgba(251,146,60,0.4); }
+    .fb-incorrect { background:rgba(248,113,113,0.2); color:#f87171; border:1px solid rgba(248,113,113,0.4); }
+
+    .marks-col { font-size: 0.95rem; font-weight: 700; color: #ffd200; white-space: nowrap; }
+    .sim-col   { font-size: 0.76rem; color: rgba(255,255,255,0.4); }
+
+    /* ── Your / Model answer toggle ──────────────────────────────────────── */
+    .ans-toggle { font-size: 0.78rem; color: #a0cfff; cursor: pointer; text-decoration: underline; margin-top: 6px; display: inline-block; }
+    .ans-box {
+      display: none;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.6;
+    }
+
+    .ans-box.show { display: block; }
+
+    /* ── Action buttons ──────────────────────────────────────────────────── */
+    .btn-retry {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      border: none;
+      border-radius: 50px;
+      color: #222;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 11px 32px;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .btn-retry:hover { transform: translateY(-2px); color: #222; }
+
+    .btn-sec {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 50px;
+      color: rgba(255,255,255,0.65);
+      font-size: 0.9rem;
+      padding: 10px 26px;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-sec:hover { border-color:#fff; color:#fff; }
+  </style>
+</head>
+<body>
+
+<div class="container py-4" style="max-width: 860px;">
+
+  <!-- ── Score banner ───────────────────────────────────────────────────────── -->
+  <div class="score-banner">
+    <div class="score-circle">
+      <div class="snum">{{ total_score|floatformat:0 }}</div>
+      <div class="stot">/ {{ total_possible }}</div>
+    </div>
+
+    <div class="banner-title">Creativity Test Complete!</div>
+    <div class="banner-sub">Subject: <strong>{{ subject }}</strong></div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="sv">{{ results|length }}</div>
+        <div class="sl">Questions</div>
+      </div>
+      <div class="stat-box">
+        <div class="sv">{{ total_score|floatformat:1 }}</div>
+        <div class="sl">Score</div>
+      </div>
+      <div class="stat-box">
+        {% widthratio total_score total_possible 100 as score_pct %}
+        <div class="sv">{{ score_pct }}%</div>
+        <div class="sl">Accuracy</div>
+      </div>
+      <div class="stat-box" style="border-color:rgba(250,204,21,.4);background:rgba(250,204,21,.08);">
+        <div class="sv" style="background:linear-gradient(90deg,#facc15,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">⚡ {{ xp }}</div>
+        <div class="sl">Total XP</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── XP Level & Badges ─────────────────────────────────────────────────── -->
+  <div class="result-card" style="padding: 24px 30px; margin-bottom: 20px;">
+    <div class="section-label"><i class="bi bi-trophy-fill me-2"></i>XP & Achievements</div>
+    <div class="d-flex align-items-center gap-4 flex-wrap mb-3">
+      <!-- XP Circle -->
+      <div style="text-align:center; flex-shrink:0;">
+        <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a78bfa);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 8px 28px rgba(99,102,241,0.45);">
+          <span style="font-size:1.4rem;font-weight:800;color:#fff;line-height:1;">{{ xp }}</span>
+          <span style="font-size:0.68rem;color:rgba(255,255,255,0.75);font-weight:600;">XP</span>
+        </div>
+        <div style="margin-top:8px;font-size:0.78rem;color:#a5b4fc;font-weight:600;">Level {{ xp_level }} · {{ level_label }}</div>
+      </div>
+      <!-- Badges -->
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Badges Earned</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          {% for badge in badges %}
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:6px 14px;">
+            <span style="font-size:1rem;">{{ badge.icon }}</span>
+            <span style="font-size:0.78rem;font-weight:600;color:{{ badge.color }};">{{ badge.label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Per-question results ───────────────────────────────────────────────── -->
+  <div class="result-card">
+    <div class="section-label">
+      <i class="bi bi-list-ol me-2"></i>Question-by-Question Breakdown
+    </div>
+
+    {% for r in results %}
+    <div class="q-row">
+      <div class="d-flex align-items-start gap-3">
+
+        <div class="q-num-badge">{{ r.question.question_number }}</div>
+
+        <div style="flex:1; min-width:0;">
+          <div class="q-text">{{ r.question.question }}</div>
+
+          <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+            <!-- Feedback pill -->
+            {% if r.feedback == 'Full Correct' %}
+              <span class="fb-pill fb-full">✓ Full Correct</span>
+            {% elif r.feedback == 'Intermediate' %}
+              <span class="fb-pill fb-inter">◐ Intermediate</span>
+            {% elif r.feedback == 'Partial' %}
+              <span class="fb-pill fb-partial">◑ Partial</span>
+            {% else %}
+              <span class="fb-pill fb-incorrect">✗ Incorrect</span>
+            {% endif %}
+
+            <span class="sim-col">Similarity: {{ r.similarity_score|floatformat:2 }}</span>
+          </div>
+
+          <!-- Toggle your answer / model answer -->
+          <span class="ans-toggle" onclick="toggleAns({{ r.id }}, 'your')">
+            <i class="bi bi-eye me-1"></i>Your Answer
+          </span>
+          &nbsp;·&nbsp;
+          <span class="ans-toggle" onclick="toggleAns({{ r.id }}, 'model')">
+            <i class="bi bi-check2-circle me-1"></i>Model Answer
+          </span>
+
+          <div class="ans-box" id="your-{{ r.id }}">
+            <strong style="color:#a0cfff;">Your Answer:</strong><br>
+            {{ r.student_answer }}
+          </div>
+          <div class="ans-box" id="model-{{ r.id }}">
+            <strong style="color:#4ade80;">Model Answer:</strong><br>
+            {{ r.question.model_answer }}
+          </div>
+        </div>
+
+        <div class="text-end flex-shrink-0">
+          <div class="marks-col">{{ r.marks_obtained|floatformat:1 }}/{{ r.question.total_marks }}</div>
+          <div class="sim-col">marks</div>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Actions ────────────────────────────────────────────────────────────── -->
+  <div class="result-card text-center" style="padding: 24px;">
+    <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+      <a href="/generate/" class="btn-retry">
+        <i class="bi bi-arrow-clockwise me-2"></i>Try Another Test
+      </a>
+      <a href="/generate/history/" class="btn-sec">
+        <i class="bi bi-clock-history me-1"></i>History
+      </a>
+      <a href="/home/" class="btn-sec">
+        <i class="bi bi-house-door me-1"></i>Home
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+
+{% if total_score == total_possible %}
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+  confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
+</script>
+{% endif %}
+
+<script>
+  function toggleAns(id, type) {
+    const boxId  = type + '-' + id;
+    const box    = document.getElementById(boxId);
+    const others = document.querySelectorAll('[id^="your-' + id + '"], [id^="model-' + id + '"]');
+
+    // Close all in this row first, then toggle the target
+    others.forEach(el => { if (el.id !== boxId) el.classList.remove('show'); });
+    box.classList.toggle('show');
+  }
+</script>
+</body>
+</html>

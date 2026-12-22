@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Registration</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        body {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85');
+            background-size: cover;
+            background-position: center 30%;
+            background-repeat: no-repeat;
+            z-index: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(12,12,36,0.75);
+            z-index: 0;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.4);
+            color: #000;
+        }
+
+        .form-container {
+            position: relative;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            color: #fff;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.35);
+            animation: fadeInUp 0.9s ease forwards;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .messages-container {
+            margin-bottom: 18px;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: rgba(255,107,107,0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .alert-success {
+            background: rgba(50,230,127,0.2);
+            border: 1px solid #32e67f;
+            color: #32e67f;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #f1f1f1;
+        }
+
+        .form-group i {
+            position: absolute;
+            top: 40px;
+            left: 12px;
+            color: #ccc;
+            pointer-events: none;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 15px;
+            transition: background 0.3s, border-color 0.3s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.65);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            background: rgba(255,255,255,0.3);
+            border-color: #00d8ff;
+            box-shadow: 0 0 8px #00d8ff;
+        }
+
+        .form-group select option {
+            background: #04091e;
+            color: #fff;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* =========================
+           COMPUTER SCIENCE SUBJECTS
+           ========================= */
+
+        .subject-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #f1f1f1;
+        }
+
+        .subject-select-wrapper {
+            position: relative;
+        }
+
+        .subject-select-wrapper i {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            color: #ccc;
+            pointer-events: none;
+            font-size: 15px;
+            z-index: 2;
+        }
+
+        #subjects {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        #subjects:focus {
+            outline: none;
+            background: rgba(255,255,255,0.3);
+            border-color: #00d8ff;
+            box-shadow: 0 0 8px #00d8ff;
+        }
+
+        #subjects option {
+            background: #04091e;
+            color: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #00d8ff;
+            color: #04091e;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,216,255,0.6);
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            background: #008ecc;
+            transform: translateY(-2px);
+        }
+
+        p {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 13px;
+        }
+
+        p a {
+            color: #00d8ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="/" class="back-button">
+    <i class="fas fa-arrow-left"></i> Home
+</a>
+
+<div class="form-container">
+
+    <h2>Register</h2>
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="registerForm" onsubmit="return validateForm()">
+
+        {% csrf_token %}
+
+        <!-- Name -->
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <i class="fas fa-user"></i>
+
+            <input
+                type="text"
+                name="name"
+                id="name"
+                placeholder="Enter your name"
+                required
+            />
+
+            <div class="error" id="nameError">
+                Name must be at least 3 characters.
+            </div>
+        </div>
+
+
+        <!-- Email -->
+        <div class="form-group">
+            <label for="email">Email</label>
+            <i class="fas fa-envelope"></i>
+
+            <input
+                type="email"
+                name="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            />
+
+            <div class="error" id="emailError">
+                Please enter a valid email.
+            </div>
+        </div>
+
+
+        <!-- Contact -->
+        <!-- <div class="form-group">
+            <label for="contact">Contact</label>
+            <i class="fas fa-phone"></i>
+
+            <input
+                type="tel"
+                name="contact"
+                id="contact"
+                placeholder="10-digit mobile number"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                maxlength="10"
+                required
+            />
+
+            <div class="error" id="contactError">
+                Enter a valid 10-digit mobile number.
+            </div>
+        </div> -->
+
+
+        <!-- University -->
+        <div class="form-group">
+
+            <label for="university">University</label>
+            <i class="fas fa-university"></i>
+
+            <select name="university" id="university" required>
+
+                <option value="" disabled selected>
+                    Select your university
+                </option>
+
+                {% for uni in universities %}
+                <option value="{{ uni }}">
+                    {{ uni }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <div class="error" id="universityError">
+                Please select a university.
+            </div>
+
+        </div>
+
+
+        <!-- Semester -->
+        <div class="form-group">
+
+            <label for="semester">Semester</label>
+            <i class="fas fa-graduation-cap"></i>
+
+            <select name="semester" id="semester" required>
+
+                <option value="" disabled selected>
+                    Select your semester
+                </option>
+
+                <option value="1">1st Semester</option>
+                <option value="2">2nd Semester</option>
+                <option value="3">3rd Semester</option>
+                <option value="4">4th Semester</option>
+                <option value="5">5th Semester</option>
+                <option value="6">6th Semester</option>
+
+            </select>
+
+            <div class="error" id="semesterError">
+                Please select a semester.
+            </div>
+
+        </div>
+
+
+        <!-- Course -->
+        <div class="form-group">
+
+            <label for="course">Course</label>
+            <i class="fas fa-book-open"></i>
+
+            <select name="course" id="course" required>
+
+                <option value="" disabled selected>
+                    Select your course
+                </option>
+
+                {% for c in courses %}
+                <option value="{{ c }}">
+                    {{ c }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <div class="error" id="courseError">
+                Please select a course.
+            </div>
+
+        </div>
+
+
+        <!-- COMPUTER SCIENCE SUBJECT -->
+        <div class="form-group">
+
+            <label for="subjects">Subject</label>
+
+            <div class="subject-select-wrapper">
+
+                <i class="fas fa-laptop-code"></i>
+
+                <select name="subjects" id="subjects" required>
+
+                    <option value="" disabled selected>
+                        Select one subject
+                    </option>
+
+                    <!-- Programming -->
+                    <option value="C Programming">
+                        C Programming
+                    </option>
+
+                    <option value="C++ Programming">
+                        C++ Programming
+                    </option>
+
+                    <option value="Java Programming">
+                        Java Programming
+                    </option>
+
+                    <option value="Python Programming">
+                        Python Programming
+                    </option>
+
+                    <option value="JavaScript Programming">
+                        JavaScript Programming
+                    </option>
+
+                    <!-- Computer Science -->
+                    <option value="Data Structures">
+                        Data Structures
+                    </option>
+
+                    <option value="Algorithms">
+                        Algorithms
+                    </option>
+
+                    <option value="Database Management Systems">
+                        Database Management Systems
+                    </option>
+
+                    <option value="Computer Networks">
+                        Computer Networks
+                    </option>
+
+                    <option value="Operating Systems">
+                        Operating Systems
+                    </option>
+
+                    <option value="Computer Architecture">
+                        Computer Architecture
+                    </option>
+
+                    <option value="Software Engineering">
+                        Software Engineering
+                    </option>
+
+                    <option value="Web Programming">
+                        Web Programming
+                    </option>
+
+                    <option value="Object Oriented Programming">
+                        Object Oriented Programming
+                    </option>
+
+                    <option value="Data Mining">
+                        Data Mining
+                    </option>
+
+                    <option value="Artificial Intelligence">
+                        Artificial Intelligence
+                    </option>
+
+                    <option value="Machine Learning">
+                        Machine Learning
+                    </option>
+
+                    <option value="Cyber Security">
+                        Cyber Security
+                    </option>
+
+                    <option value="Computer Graphics">
+                        Computer Graphics
+                    </option>
+
+                    <option value="Cloud Computing">
+                        Cloud Computing
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="error" id="subjectError">
+                Please select one subject.
+            </div>
+
+        </div>
+
+
+        <!-- Password -->
+        <div class="form-group">
+
+            <label for="password">Password</label>
+            <i class="fas fa-lock"></i>
+
+            <input
+                type="password"
+                name="password"
+                id="password"
+                placeholder="Min 8 chars, A-Z, 0-9, symbol"
+                required
+            />
+
+            <div class="error" id="passwordError">
+                Password must be at least 8 chars with uppercase,
+                lowercase, number &amp; symbol.
+            </div>
+
+        </div>
+
+
+        <button type="submit">
+            Register
+        </button>
+
+        <p>
+            Already have an account?
+            <a href="/login/">Login here</a>
+        </p>
+
+    </form>
+
+</div>
+
+
+<script>
+
+function validateForm() {
+
+    let valid = true;
+
+    document.querySelectorAll('.error').forEach(e => {
+        e.style.display = 'none';
+    });
+
+
+    const name =
+        document.getElementById('name').value.trim();
+
+    const email =
+        document.getElementById('email').value.trim();
+
+    const contact =
+        document.getElementById('contact').value.trim();
+
+    const university =
+        document.getElementById('university').value;
+
+    const semester =
+        document.getElementById('semester').value;
+
+    const course =
+        document.getElementById('course').value;
+
+    const subject =
+        document.getElementById('subjects').value;
+
+    const password =
+        document.getElementById('password').value;
+
+
+    /* Name validation */
+    if (name.length < 3) {
+
+        document.getElementById('nameError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Email validation */
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        document.getElementById('emailError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Contact validation */
+    if (
+        !/^[6-9][0-9]{9}$/.test(contact) ||
+        /^(\d)\1{9}$/.test(contact)
+    ) {
+
+        document.getElementById('contactError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* University */
+    if (!university) {
+
+        document.getElementById('universityError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Semester */
+    if (!semester) {
+
+        document.getElementById('semesterError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Course */
+    if (!course) {
+
+        document.getElementById('courseError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Subject */
+    if (!subject) {
+
+        document.getElementById('subjectError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    /* Password */
+    if (
+        !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(password)
+    ) {
+
+        document.getElementById('passwordError').style.display =
+            'block';
+
+        valid = false;
+    }
+
+
+    return valid;
+}
+
+
+/* Remove error when user changes a field */
+
+document.querySelectorAll('input, select').forEach(el => {
+
+    el.addEventListener('input', () => {
+
+        const err =
+            el.parentElement.querySelector('.error');
+
+        if (err) {
+            err.style.display = 'none';
+        }
+
+    });
+
+    el.addEventListener('change', () => {
+
+        const err =
+            el.parentElement.querySelector('.error');
+
+        if (err) {
+            err.style.display = 'none';
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

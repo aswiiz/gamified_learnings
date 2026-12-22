@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Learning Status – {{ student.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      font-family:'Inter',sans-serif;min-height:100vh;
+      background:#07050f;
+      color:#fff;overflow-x:hidden;
+    }
+
+    /* ambient background */
+    .bg-glow{
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 5%,  rgba(109,40,217,0.22) 0%,transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(14,165,233,0.14) 0%,transparent 60%),
+        radial-gradient(ellipse 40% 35% at 55% 45%, rgba(79,70,229,0.08) 0%,transparent 70%);
+    }
+
+    /* top bar */
+    .topbar{
+      position:sticky;top:0;z-index:300;
+      background:rgba(10,7,22,0.78);
+      border-bottom:1px solid rgba(109,40,217,0.2);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      padding:0 24px;height:64px;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+    }
+    .tb-left{display:flex;align-items:center;gap:14px;}
+    .tb-avatar{
+      width:40px;height:40px;border-radius:50%;flex-shrink:0;
+      background:linear-gradient(135deg,#7c3aed,#2563eb);
+      display:flex;align-items:center;justify-content:center;
+      font-size:0.85rem;font-weight:800;
+      box-shadow:0 0 0 2px rgba(124,58,237,0.4),0 0 16px rgba(124,58,237,0.3);
+    }
+    .tb-name{font-size:0.9rem;font-weight:700;letter-spacing:.01em;}
+    .tb-sub{font-size:0.67rem;color:rgba(255,255,255,0.38);margin-top:1px;}
+
+    .tb-xp{display:flex;align-items:center;gap:10px;min-width:220px;}
+    .tb-xp-label{font-size:0.62rem;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+    .tb-xp-track{flex:1;height:6px;border-radius:20px;background:rgba(255,255,255,0.09);overflow:hidden;}
+    .tb-xp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#7c3aed,#38bdf8);box-shadow:0 0 8px rgba(124,58,237,0.5);}
+    .tb-xp-num{font-size:0.75rem;font-weight:700;color:#a78bfa;white-space:nowrap;}
+
+    .back-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:7px 16px;border-radius:50px;font-size:0.75rem;font-weight:600;
+      background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+      color:rgba(255,255,255,0.65);text-decoration:none;
+      transition:all .2s;white-space:nowrap;
+    }
+    .back-btn:hover{background:rgba(124,58,237,0.22);border-color:rgba(124,58,237,0.5);color:#fff;}
+
+    /* layout */
+    .wrap{
+      max-width:1200px;margin:0 auto;padding:32px 20px 80px;
+      position:relative;z-index:1;
+      display:grid;grid-template-columns:1fr;gap:20px;
+    }
+    @media(min-width:960px){
+      .wrap{grid-template-columns:360px 1fr;}
+    }
+    .col{display:flex;flex-direction:column;gap:20px;}
+
+    /* glass card */
+    .card{
+      background:rgba(255,255,255,0.045);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px;padding:22px 24px;
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:0 4px 24px rgba(0,0,0,0.3);
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .card:hover{border-color:rgba(124,58,237,0.25);box-shadow:0 8px 36px rgba(0,0,0,0.42);}
+
+    .card-title{
+      font-size:0.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;
+      color:rgba(255,255,255,0.28);margin-bottom:18px;
+      display:flex;align-items:center;gap:7px;
+    }
+    .card-title i{font-size:0.75rem;color:#7c3aed;}
+
+    /* XP hero */
+    .xp-hero{text-align:center;padding:8px 0 20px;}
+
+    .tier-badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:72px;height:72px;border-radius:50%;margin-bottom:14px;
+      font-size:1.5rem;font-weight:900;letter-spacing:-.02em;
+    }
+
+    .xp-tier-name{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;}
+    .xp-tier-hint{font-size:0.72rem;color:rgba(255,255,255,0.35);margin-bottom:20px;}
+    .xp-num{
+      font-size:3.2rem;font-weight:900;line-height:1;letter-spacing:-.03em;
+      background:linear-gradient(135deg,#c4b5fd,#38bdf8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .xp-unit{font-size:0.65rem;text-transform:uppercase;letter-spacing:1.2px;
+      color:rgba(255,255,255,0.28);margin-top:4px;margin-bottom:18px;}
+
+    .xp-track{height:9px;border-radius:20px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:7px;}
+    .xp-track-fill{height:100%;border-radius:20px;
+      background:linear-gradient(90deg,#7c3aed,#38bdf8);
+      box-shadow:0 0 10px rgba(124,58,237,0.55);transition:width .9s ease;}
+    .xp-track-labels{display:flex;justify-content:space-between;font-size:0.63rem;color:rgba(255,255,255,0.28);}
+
+    .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.25),transparent);margin:18px 0;}
+
+    /* 4-stat row */
+    .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px;}
+    .s4{
+      background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+      border-radius:14px;padding:14px 6px;text-align:center;
+      transition:background .2s,border-color .2s;
+    }
+    .s4:hover{background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.28);}
+    .s4-val{
+      display:block;font-size:1.4rem;font-weight:800;line-height:1.1;
+      background:linear-gradient(90deg,#c4b5fd,#38bdf8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .s4-lbl{font-size:0.58rem;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px;}
+
+    /* skill bars */
+    .skill-row{margin-bottom:13px;}
+    .skill-row:last-child{margin-bottom:0;}
+    .skill-top{display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:600;margin-bottom:5px;}
+    .skill-pct-badge{font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:50px;}
+    .pct-high{background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);}
+    .pct-mid {background:rgba(250,204,21,0.15);color:#facc15;border:1px solid rgba(250,204,21,0.3);}
+    .pct-low {background:rgba(249,115,22,0.15);color:#fb923c;border:1px solid rgba(249,115,22,0.3);}
+    .skill-bg{height:7px;border-radius:20px;background:rgba(255,255,255,0.08);overflow:hidden;}
+    .skill-fill{height:100%;border-radius:20px;transition:width .7s ease;}
+    .sf-high{background:linear-gradient(90deg,#22c55e,#16a34a);box-shadow:0 0 8px rgba(34,197,94,0.35);}
+    .sf-mid {background:linear-gradient(90deg,#facc15,#f59e0b);box-shadow:0 0 8px rgba(250,204,21,0.3);}
+    .sf-low {background:linear-gradient(90deg,#f97316,#dc2626);box-shadow:0 0 8px rgba(249,115,22,0.3);}
+
+    /* badge grid */
+    .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;}
+    .badge-tile{
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.07);
+      border-radius:16px;padding:16px 10px 14px;
+      text-align:center;
+      transition:all .22s;cursor:default;
+    }
+    .badge-tile:hover{
+      border-color:rgba(167,139,250,0.5);
+      background:rgba(124,58,237,0.14);
+      transform:translateY(-3px);
+      box-shadow:0 8px 22px rgba(124,58,237,0.22);
+    }
+    .badge-icon-wrap{
+      width:44px;height:44px;border-radius:12px;margin:0 auto 10px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;
+    }
+    .badge-name{font-size:0.72rem;font-weight:700;color:#e0d7ff;display:block;letter-spacing:.01em;}
+    .badge-desc{font-size:0.6rem;color:rgba(255,255,255,0.3);margin-top:3px;display:block;line-height:1.4;}
+    .no-badges{font-size:0.82rem;color:rgba(255,255,255,0.25);text-align:center;padding:28px 0;}
+
+    /* podium */
+    .podium{display:flex;justify-content:center;align-items:flex-end;gap:16px;padding:28px 0 20px;flex-wrap:wrap;}
+    .pod{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+    .pod-av{
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-weight:800;color:#fff;font-size:1rem;
+    }
+    .pod-1 .pod-av{width:68px;height:68px;
+      background:linear-gradient(135deg,#facc15,#f59e0b);
+      box-shadow:0 0 0 3px rgba(250,204,21,0.25),0 8px 28px rgba(250,204,21,0.4);}
+    .pod-2 .pod-av{width:54px;height:54px;
+      background:linear-gradient(135deg,#cbd5e1,#94a3b8);
+      box-shadow:0 0 0 3px rgba(203,213,225,0.18),0 6px 20px rgba(148,163,184,0.3);}
+    .pod-3 .pod-av{width:50px;height:50px;
+      background:linear-gradient(135deg,#fb923c,#ea580c);
+      box-shadow:0 0 0 3px rgba(251,146,60,0.18),0 5px 18px rgba(251,146,60,0.3);}
+    .pod-medal{font-size:1rem;font-weight:800;line-height:1;color:rgba(255,255,255,0.6);}
+    .pod-name{font-size:0.78rem;font-weight:700;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .pod-xp{font-size:0.67rem;color:rgba(255,255,255,0.4);}
+
+    /* rank panel */
+    .rank-panel{
+      background:linear-gradient(135deg,rgba(109,40,217,0.18),rgba(14,165,233,0.1));
+      border:1px solid rgba(109,40,217,0.28);
+      border-radius:16px;padding:20px;margin-bottom:18px;
+      text-align:center;
+    }
+    .rank-num{
+      font-size:3.6rem;font-weight:900;line-height:1;
+      background:linear-gradient(90deg,#facc15,#f97316);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .rank-lbl{font-size:0.62rem;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1.3px;margin-top:3px;}
+    .rank-xp-row{margin-top:12px;font-size:1rem;font-weight:700;color:#a78bfa;}
+    .rank-next{font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:5px;}
+
+    /* leaderboard table */
+    .lb-scroll{overflow-x:auto;}
+    .lb-table{width:100%;border-collapse:collapse;min-width:460px;}
+    .lb-table th{
+      font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+      color:rgba(255,255,255,0.25);padding:0 12px 10px;text-align:left;
+    }
+    .lb-table td{
+      padding:9px 12px;border-top:1px solid rgba(255,255,255,0.045);
+      font-size:0.82rem;vertical-align:middle;
+    }
+    .lb-table tr:hover td{background:rgba(255,255,255,0.025);}
+    .lb-table tr.me td{background:rgba(109,40,217,0.14);}
+
+    .rk{display:inline-flex;align-items:center;justify-content:center;
+      width:28px;height:28px;border-radius:50%;font-size:0.68rem;font-weight:800;}
+    .rk1{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1a1a1a;}
+    .rk2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#1a1a1a;}
+    .rk3{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;}
+    .rkn{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4);}
+
+    .you-pill{
+      display:inline-block;margin-left:6px;padding:1px 8px;
+      background:rgba(109,40,217,0.28);border:1px solid rgba(167,139,250,0.4);
+      border-radius:50px;font-size:0.58rem;font-weight:700;color:#c4b5fd;
+      vertical-align:middle;
+    }
+    .mini-bar{
+      display:inline-block;vertical-align:middle;
+      width:70px;height:5px;border-radius:10px;
+      background:rgba(255,255,255,0.08);overflow:hidden;
+    }
+    .mini-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#38bdf8);}
+
+    .section-tag{
+      display:inline-flex;align-items:center;gap:5px;
+      padding:3px 12px;border-radius:50px;margin-bottom:14px;
+      font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+      background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.3);color:#c4b5fd;
+    }
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="tb-avatar">{{ student.name|first|upper }}{{ student.name|slice:"1:2"|upper }}</div>
+    <div>
+      <div class="tb-name">{{ student.name }}</div>
+      <div class="tb-sub">{{ current_tier.1 }}&nbsp;&middot;&nbsp;{{ student.course }}</div>
+    </div>
+  </div>
+
+  <div class="tb-xp">
+    <span class="tb-xp-label">Level progress</span>
+    <div class="tb-xp-track">
+      <div class="tb-xp-fill" style="width:{{ xp_progress }}%;"></div>
+    </div>
+    <span class="tb-xp-num">{{ my_xp }} XP</span>
+  </div>
+
+  <a href="/home/" class="back-btn"><i class="fas fa-arrow-left"></i> Home</a>
+</div>
+
+<!-- MAIN GRID -->
+<div class="wrap">
+
+  <!-- LEFT COLUMN -->
+  <div class="col">
+
+    <!-- XP & Level card -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-bolt"></i> XP &amp; Level</div>
+
+      <div class="xp-hero">
+
+        <!-- tier icon badge using Font Awesome -->
+        <div class="tier-badge" style="background:{{ current_tier.3 }}22;border:2px solid {{ current_tier.3 }}55;color:{{ current_tier.3 }};">
+          {% if current_tier.1 == 'Novice' %}<i class="fas fa-seedling"></i>
+          {% elif current_tier.1 == 'Learner' %}<i class="fas fa-book-open"></i>
+          {% elif current_tier.1 == 'Explorer' %}<i class="fas fa-compass"></i>
+          {% elif current_tier.1 == 'Achiever' %}<i class="fas fa-bullseye"></i>
+          {% elif current_tier.1 == 'Scholar' %}<i class="fas fa-graduation-cap"></i>
+          {% elif current_tier.1 == 'Master' %}<i class="fas fa-crown"></i>
+          {% elif current_tier.1 == 'Champion' %}<i class="fas fa-bolt"></i>
+          {% elif current_tier.1 == 'Legend' %}<i class="fas fa-star"></i>
+          {% else %}<i class="fas fa-award"></i>
+          {% endif %}
+        </div>
+
+        <div class="xp-tier-name" style="color:{{ current_tier.3 }};">{{ current_tier.1 }}</div>
+        <div class="xp-tier-hint">
+          {% if next_tier %}
+            Next tier: <strong style="color:#a78bfa;">{{ next_tier.1 }}</strong> at {{ next_tier.0 }} XP
+          {% else %}
+            Maximum level reached
+          {% endif %}
+        </div>
+
+        <div class="xp-num">{{ my_xp }}</div>
+        <div class="xp-unit">Total XP Earned</div>
+
+        {% if next_tier %}
+        <div class="xp-track">
+          <div class="xp-track-fill" style="width:{{ xp_progress }}%;"></div>
+        </div>
+        <div class="xp-track-labels">
+          <span>{{ current_tier.0 }} XP</span>
+          <span>{{ xp_to_next }} XP to go</span>
+          <span>{{ next_tier.0 }} XP</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="stats4">
+        <div class="s4">
+          <span class="s4-val">{{ total_attempts }}</span>
+          <span class="s4-lbl">Quizzes</span>
+        </div>
+        <div class="s4">
+          <span class="s4-val">{{ accuracy }}%</span>
+          <span class="s4-lbl">Accuracy</span>
+        </div>
+        <div class="s4" style="grid-column:span 2;">
+          <span class="s4-val" style="font-size:1.1rem;">{{ total_score_sum|floatformat:0 }} / {{ total_poss_sum|floatformat:0 }}</span>
+          <span class="s4-lbl">Total Score</span>
+        </div>
+        <div class="s4" style="grid-column:span 2;">
+          <span class="s4-val">#{{ my_rank|default:"—" }}</span>
+          <span class="s4-lbl">Leaderboard Rank</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Mastery card -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-chart-bar"></i> Subject Mastery</div>
+      {% if subject_mastery %}
+        {% for sm in subject_mastery %}
+        <div class="skill-row">
+          <div class="skill-top">
+            <span>{{ sm.subject }}</span>
+            <span class="skill-pct-badge {% if sm.pct >= 70 %}pct-high{% elif sm.pct >= 40 %}pct-mid{% else %}pct-low{% endif %}">
+              {{ sm.pct }}%
+            </span>
+          </div>
+          <div class="skill-bg">
+            <div class="skill-fill {% if sm.pct >= 70 %}sf-high{% elif sm.pct >= 40 %}sf-mid{% else %}sf-low{% endif %}"
+                 style="width:{{ sm.pct }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="font-size:0.82rem;color:rgba(255,255,255,0.25);text-align:center;padding:20px 0;">
+          Complete quizzes to see your subject mastery.
+        </p>
+      {% endif %}
+    </div>
+
+  </div><!-- end left col -->
+
+  <!-- RIGHT COLUMN -->
+  <div class="col">
+
+    <!-- Badges card -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-medal"></i> Achievements &amp; Badges</div>
+      {% if badges %}
+      <div class="badge-grid">
+        {% for badge in badges %}
+        <div class="badge-tile">
+          <div class="badge-icon-wrap" style="background:{{ badge.color }}18;border:1px solid {{ badge.color }}44;color:{{ badge.color }};">
+            <i class="fas fa-{{ badge.icon }}"></i>
+          </div>
+          <span class="badge-name">{{ badge.name }}</span>
+          <span class="badge-desc">{{ badge.desc }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-badges">Complete quizzes to earn badges.</p>
+      {% endif %}
+    </div>
+
+    <!-- Leaderboard card -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-trophy"></i> Global Leaderboard</div>
+
+      {% if leaderboard %}
+
+      <!-- Podium top-3 -->
+      {% with top=leaderboard|slice:":3" %}
+      {% if top %}
+      <div class="podium">
+
+        {% if top|length >= 2 %}
+        <div class="pod pod-2">
+          <div class="pod-av">{{ top.1.student.name|first|upper }}</div>
+          <div class="pod-medal" style="color:#94a3b8;"><i class="fas fa-medal"></i> 2nd</div>
+          <span class="pod-name">{{ top.1.student.name|truncatechars:14 }}</span>
+          <span class="pod-xp">{{ top.1.xp }} XP</span>
+        </div>
+        {% endif %}
+
+        <div class="pod pod-1" style="transform:translateY(-16px);">
+          <div class="pod-av">{{ top.0.student.name|first|upper }}</div>
+          <div class="pod-medal" style="color:#facc15;"><i class="fas fa-crown"></i> 1st</div>
+          <span class="pod-name" style="font-size:0.85rem;font-weight:800;">{{ top.0.student.name|truncatechars:14 }}</span>
+          <span class="pod-xp" style="color:#facc15;font-weight:700;">{{ top.0.xp }} XP</span>
+        </div>
+
+        {% if top|length >= 3 %}
+        <div class="pod pod-3">
+          <div class="pod-av">{{ top.2.student.name|first|upper }}</div>
+          <div class="pod-medal" style="color:#fb923c;"><i class="fas fa-award"></i> 3rd</div>
+          <span class="pod-name">{{ top.2.student.name|truncatechars:14 }}</span>
+          <span class="pod-xp">{{ top.2.xp }} XP</span>
+        </div>
+        {% endif %}
+
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <!-- Your rank highlight -->
+      {% if my_rank %}
+      <div class="rank-panel">
+        <div class="rank-num">#{{ my_rank }}</div>
+        <div class="rank-lbl">Your Current Rank</div>
+        <div class="rank-xp-row">{{ my_xp }} XP</div>
+        {% if next_tier %}
+        <div class="rank-next">{{ xp_to_next }} XP to level up to {{ next_tier.1 }}</div>
+        {% else %}
+        <div class="rank-next" style="color:#facc15;">Maximum level reached</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="section-tag"><i class="fas fa-list-ol"></i>&nbsp;Full Rankings</div>
+
+      <div class="lb-scroll">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>XP</th>
+              <th>Score</th>
+              <th>Progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in leaderboard %}
+            <tr {% if entry.student.id == student.id %}class="me"{% endif %}>
+              <td>
+                {% if entry.rank == 1 %}<span class="rk rk1">1</span>
+                {% elif entry.rank == 2 %}<span class="rk rk2">2</span>
+                {% elif entry.rank == 3 %}<span class="rk rk3">3</span>
+                {% else %}<span class="rk rkn">{{ entry.rank }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {{ entry.student.name|default:entry.student.email }}
+                {% if entry.student.id == student.id %}
+                  <span class="you-pill">You</span>
+                {% endif %}
+              </td>
+              <td>
+                <span style="font-weight:700;color:#a78bfa;">{{ entry.xp }}</span>
+                <span style="font-size:0.62rem;color:rgba(255,255,255,0.25);"> XP</span>
+              </td>
+              <td>
+                {% if entry.total > 0 %}
+                  <span style="font-weight:600;">{{ entry.score|floatformat:0 }}</span>
+                  <span style="color:rgba(255,255,255,0.3);">/{{ entry.total|floatformat:0 }}</span>
+                {% else %}
+                  <span style="color:rgba(255,255,255,0.2);">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if entry.total > 0 %}
+                  {% widthratio entry.score entry.total 100 as pct %}
+                  <span class="mini-bar"><span class="mini-bar-fill" style="width:{{ pct }}%;"></span></span>
+                  <span style="font-size:0.63rem;color:rgba(255,255,255,0.3);margin-left:6px;">{{ pct }}%</span>
+                {% else %}
+                  <span style="color:rgba(255,255,255,0.2);">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+      <p style="font-size:0.84rem;color:rgba(255,255,255,0.25);text-align:center;padding:40px 0;">
+        No leaderboard data yet. Complete quizzes to appear here.
+      </p>
+      {% endif %}
+
+    </div><!-- end leaderboard card -->
+
+  </div><!-- end right col -->
+
+</div><!-- end wrap -->
+</body>
+</html>

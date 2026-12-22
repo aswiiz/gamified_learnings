@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(5,8,30,0.72), rgba(5,8,30,0.72)),
+        url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85')
+        no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 60px;
+    }
+
+    /* ── Back button ── */
+    .back-btn {
+      position: fixed;
+      top: 20px; left: 20px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 9px 18px; border-radius: 50px;
+      font-size: 13px; font-weight: 500; text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: background .2s;
+      z-index: 100;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+
+    /* ── Profile card ── */
+    .profile-card {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.55);
+    }
+
+    /* ── Card header ── */
+    .card-header {
+      background: linear-gradient(135deg, rgba(124,58,237,0.55), rgba(37,99,235,0.45));
+      padding: 36px 36px 28px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.9rem;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(124,58,237,0.5);
+    }
+    .header-info .name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .header-info .email-tag {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.6);
+      margin-top: 4px;
+    }
+    .header-info .sem-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 50px;
+      padding: 3px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e0d7ff;
+    }
+
+    /* ── Field list ── */
+    .fields {
+      padding: 8px 0;
+    }
+    .field-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      transition: background .18s;
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-row:hover { background: rgba(255,255,255,0.04); }
+
+    .field-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .fi-purple { background: rgba(124,58,237,0.25); color: #a78bfa; }
+    .fi-blue   { background: rgba(37,99,235,0.25);  color: #93c5fd; }
+    .fi-cyan   { background: rgba(6,182,212,0.25);  color: #67e8f9; }
+    .fi-green  { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+    .fi-amber  { background: rgba(245,158,11,0.25); color: #fcd34d; }
+    .fi-rose   { background: rgba(244,63,94,0.25);  color: #fda4af; }
+    .fi-indigo { background: rgba(99,102,241,0.25); color: #c7d2fe; }
+
+    .field-body { flex: 1; min-width: 0; }
+    .field-label {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      margin-bottom: 3px;
+    }
+    .field-value {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: #f1f5f9;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .field-value.empty {
+      color: rgba(255,255,255,0.28);
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+
+    /* Subjects pills */
+    .subject-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .s-pill {
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 50px;
+      padding: 3px 12px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #c4b5fd;
+    }
+
+    /* ── Footer / Edit button ── */
+    .card-footer {
+      padding: 20px 32px 28px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      gap: 12px;
+    }
+    .btn-edit {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff; padding: 13px 24px; border-radius: 14px;
+      font-size: 0.95rem; font-weight: 700; text-decoration: none;
+      box-shadow: 0 8px 24px rgba(124,58,237,0.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-edit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(124,58,237,0.6);
+      color: #fff;
+    }
+    .btn-home {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8); padding: 13px 20px; border-radius: 14px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+      transition: background .2s;
+    }
+    .btn-home:hover { background: rgba(255,255,255,0.16); color: #fff; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Back button -->
+  <a href="/home/" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Home
+  </a>
+
+  <div class="profile-card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="avatar">
+        <i class="fas fa-user-graduate"></i>
+      </div>
+      <div class="header-info">
+        <div class="name">{{ user.name|default:"—" }}</div>
+        <div class="email-tag">{{ user.email }}</div>
+        {% if user.semester %}
+        <span class="sem-badge">
+          <i class="fas fa-layer-group" style="font-size:0.65rem;"></i>
+          Semester {{ user.semester }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Fields -->
+    <div class="fields">
+
+      <div class="field-row">
+        <div class="field-icon fi-purple"><i class="fas fa-user"></i></div>
+        <div class="field-body">
+          <div class="field-label">Full Name</div>
+          <div class="field-value {% if not user.name %}empty{% endif %}">
+            {{ user.name|default:"Not provided" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-blue"><i class="fas fa-envelope"></i></div>
+        <div class="field-body">
+          <div class="field-label">Email Address</div>
+          <div class="field-value">{{ user.email }}</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-cyan"><i class="fas fa-phone-alt"></i></div>
+        <div class="field-body">
+          <div class="field-label">Contact Number</div>
+          <div class="field-value {% if not user.contact %}empty{% endif %}">
+            {{ user.contact|default:"Not provided" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-green"><i class="fas fa-graduation-cap"></i></div>
+        <div class="field-body">
+          <div class="field-label">Semester</div>
+          <div class="field-value {% if not user.semester %}empty{% endif %}">
+            {% if user.semester %}Semester {{ user.semester }}{% else %}Not provided{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-amber"><i class="fas fa-university"></i></div>
+        <div class="field-body">
+          <div class="field-label">University</div>
+          <div class="field-value {% if not user.university %}empty{% endif %}">
+            {{ user.university|default:"Not provided" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-rose"><i class="fas fa-book-open"></i></div>
+        <div class="field-body">
+          <div class="field-label">Course</div>
+          <div class="field-value {% if not user.course %}empty{% endif %}">
+            {{ user.course|default:"Not provided" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-icon fi-indigo"><i class="fas fa-layer-group"></i></div>
+        <div class="field-body">
+          <div class="field-label">Subjects</div>
+          {% if user.subjects %}
+            <div class="subject-pills">
+              {% for sub in user.subjects.split %}
+                <span class="s-pill">{{ sub }}</span>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="field-value empty">Not provided</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer">
+      <a href="/home/" class="btn-home">
+        <i class="fas fa-home"></i> Home
+      </a>
+      <a href="/editprofile/" class="btn-edit">
+        <i class="fas fa-pen"></i> Edit Profile
+      </a>
+    </div>
+
+  </div>
+
+</body>
+</html>

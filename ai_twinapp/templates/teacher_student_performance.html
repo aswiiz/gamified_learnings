@@ -1,0 +1,613 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Performance – {{ teacher.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{min-height:100vh;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;padding:30px 20px;}
+
+    /* top bar */
+    .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px;}
+    .top-bar h1{font-size:24px;font-weight:700;}
+    .top-bar .meta{font-size:13px;color:#aaa;margin-top:4px;}
+    .back-btn{background:rgba(255,255,255,0.15);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:14px;backdrop-filter:blur(5px);transition:background .2s;}
+    .back-btn:hover{background:rgba(255,255,255,0.3);}
+
+    /* summary tiles */
+    .summary-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px;}
+    .summary-card{flex:1;min-width:150px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 20px;backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;}
+    .summary-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .summary-icon.blue{background:rgba(0,216,255,.15);color:#00d8ff;}
+    .summary-icon.green{background:rgba(34,197,94,.15);color:#4ade80;}
+    .summary-icon.yellow{background:rgba(250,204,21,.15);color:#facc15;}
+    .summary-icon.red{background:rgba(248,113,113,.15);color:#f87171;}
+    .summary-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;}
+    .summary-value{font-size:22px;font-weight:700;margin-top:2px;}
+
+    /* search */
+    .search-wrap{margin-bottom:20px;}
+    .search-wrap input{width:100%;max-width:380px;padding:10px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;font-size:14px;outline:none;}
+    .search-wrap input::placeholder{color:#aaa;}
+    .search-wrap input:focus{border-color:#00d8ff;}
+
+    /* tab bar */
+    .tab-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+    .tab-btn{padding:8px 20px;border-radius:20px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;background:rgba(255,255,255,.08);color:#aaa;}
+    .tab-btn:hover{background:rgba(255,255,255,.15);color:#fff;}
+    .tab-btn.active{color:#fff;}
+    .tab-btn.all.active{background:linear-gradient(135deg,#2575fc,#6a11cb);}
+    .tab-btn.high.active{background:linear-gradient(135deg,#059669,#4ade80);color:#022c22;}
+    .tab-btn.average.active{background:linear-gradient(135deg,#d97706,#facc15);color:#1a0f00;}
+    .tab-btn.weak.active{background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;}
+
+    /* section heading */
+    .section-heading{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+    .section-heading.high{color:#4ade80;}
+    .section-heading.average{color:#facc15;}
+    .section-heading.weak{color:#f87171;}
+    .section-heading.all{color:#00d8ff;}
+
+    /* student card */
+    .student-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;margin-bottom:16px;overflow:hidden;backdrop-filter:blur(10px);}
+    .student-card.high-card{border-color:rgba(74,222,128,.25);}
+    .student-card.average-card{border-color:rgba(250,204,21,.25);}
+    .student-card.weak-card{border-color:rgba(248,113,113,.25);}
+    .student-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;cursor:pointer;gap:12px;flex-wrap:wrap;transition:background .2s;}
+    .student-header:hover{background:rgba(255,255,255,.05);}
+    .student-info{display:flex;align-items:center;gap:14px;}
+    .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+    .avatar.high{background:linear-gradient(135deg,#059669,#34d399);}
+    .avatar.average{background:linear-gradient(135deg,#d97706,#fbbf24);}
+    .avatar.weak{background:linear-gradient(135deg,#dc2626,#f87171);}
+    .avatar.no_attempt{background:linear-gradient(135deg,#374151,#6b7280);}
+    .student-name{font-size:16px;font-weight:600;}
+    .student-meta{font-size:12px;color:#aaa;margin-top:2px;}
+
+    /* chips */
+    .summary-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .chip{border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;white-space:nowrap;}
+    .chip.blue{background:rgba(0,216,255,.12);border:1px solid rgba(0,216,255,.3);color:#00d8ff;}
+    .chip.green{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#4ade80;}
+    .chip.yellow{background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.4);color:#facc15;}
+    .chip.red{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.4);color:#f87171;}
+    .chip.orange{background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.4);color:#fb923c;}
+    .chip.grey{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#64748b;}
+    .toggle-icon{font-size:14px;color:#aaa;transition:transform .25s;}
+    .student-card.open .toggle-icon{transform:rotate(180deg);}
+
+    /* category badge */
+    .cat-badge{display:inline-block;padding:3px 12px;border-radius:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+    .cat-high{background:rgba(34,197,94,.2);border:1px solid #4ade80;color:#4ade80;}
+    .cat-average{background:rgba(250,204,21,.2);border:1px solid #facc15;color:#facc15;}
+    .cat-weak{background:rgba(248,113,113,.2);border:1px solid #f87171;color:#f87171;}
+
+    /* detail panel */
+    .student-detail{display:none;padding:0 22px 18px;}
+    .student-card.open .student-detail{display:block;}
+
+    /* consolidated block */
+    .cons-section{margin-bottom:18px;}
+    .cons-section-title{font-size:12px;font-weight:700;color:#a5b4fc;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(99,102,241,.2);}
+    .cons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+    .cons-card{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+    .cons-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#6366f1,#22d3ee);}
+    .cons-unit{font-size:13px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .cons-module-lbl{font-size:11px;color:#94a3b8;margin-bottom:8px;}
+    .cons-score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+    .cons-score-num{font-size:20px;font-weight:700;background:linear-gradient(135deg,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .cons-bar-bg{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+    .cons-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#6366f1,#22d3ee);}
+    .cons-pct{font-size:11px;font-weight:700;color:#60cfff;min-width:30px;text-align:right;}
+    .cons-types{display:flex;flex-wrap:wrap;gap:5px;}
+    .cons-type-chip{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em;}
+    .cons-type-chip.done{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#4ade80;}
+    .cons-type-chip.pending{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#475569;}
+
+    /* subject/perf table */
+    .subject-block{margin-bottom:16px;}
+    .subject-title{font-size:13px;font-weight:700;color:#00d8ff;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(0,216,255,.2);}
+    .subject-title i{margin-right:6px;}
+    .perf-table-wrap{border-radius:10px;overflow:hidden;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    thead th{background:rgba(255,255,255,.08);padding:10px 14px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#aaa;}
+    tbody tr{border-bottom:1px solid rgba(255,255,255,.06);transition:background .15s;}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:rgba(255,255,255,.04);}
+    tbody td{padding:10px 14px;vertical-align:middle;}
+    .level-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;}
+    .level-1{background:rgba(99,102,241,.25);color:#818cf8;border:1px solid #818cf8;}
+    .level-2{background:rgba(236,72,153,.25);color:#f472b6;border:1px solid #f472b6;}
+    .level-3{background:rgba(234,179,8,.25);color:#facc15;border:1px solid #facc15;}
+    .score-bar-wrap{display:flex;align-items:center;gap:10px;}
+    .score-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;min-width:60px;}
+    .score-bar-fill{height:100%;border-radius:10px;transition:width .4s;}
+    .score-text{font-size:13px;font-weight:600;white-space:nowrap;}
+    .time-cell{font-size:13px;color:#aac4e8;}
+    .no-perf{font-size:13px;color:#666;font-style:italic;padding:10px 0;}
+
+    /* empty */
+    .empty-state{text-align:center;padding:50px 20px;color:#aaa;font-size:15px;}
+    .empty-state i{font-size:44px;display:block;margin-bottom:12px;color:#555;}
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1><i class="fas fa-chart-bar" style="color:#00d8ff;margin-right:10px;"></i>Student Performance</h1>
+    <div class="meta">{{ teacher.name }} &nbsp;|&nbsp; {{ teacher.course }} &nbsp;|&nbsp; {{ teacher.university }}</div>
+  </div>
+  <a href="/teacher_students/" class="back-btn"><i class="fas fa-arrow-left"></i> My Students</a>
+</div>
+
+<!-- Summary tiles -->
+<div class="summary-row">
+  <div class="summary-card">
+    <div class="summary-icon blue"><i class="fas fa-users"></i></div>
+    <div>
+      <div class="summary-label">Total Students</div>
+      <div class="summary-value">{{ rows|length }}</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon green"><i class="fas fa-trophy"></i></div>
+    <div>
+      <div class="summary-label">High Performance</div>
+      <div class="summary-value">{{ high_rows|length }}</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon yellow"><i class="fas fa-chart-line"></i></div>
+    <div>
+      <div class="summary-label">Average Performance</div>
+      <div class="summary-value">{{ average_rows|length }}</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon red"><i class="fas fa-exclamation-circle"></i></div>
+    <div>
+      <div class="summary-label">Weak Performance</div>
+      <div class="summary-value">{{ weak_rows|length }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Search + Tab bar -->
+<div class="search-wrap">
+  <input type="text" id="searchInput" placeholder="Search student by name or email..." oninput="filterStudents()" />
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn all active" onclick="showTab('all',this)">
+    <i class="fas fa-list" style="margin-right:5px;"></i>All ({{ rows|length }})
+  </button>
+  <button class="tab-btn high" onclick="showTab('high',this)">
+    <i class="fas fa-trophy" style="margin-right:5px;"></i>High &ge; 70% ({{ high_rows|length }})
+  </button>
+  <button class="tab-btn average" onclick="showTab('average',this)">
+    <i class="fas fa-chart-line" style="margin-right:5px;"></i>Average 40&ndash;69% ({{ average_rows|length }})
+  </button>
+  <button class="tab-btn weak" onclick="showTab('weak',this)">
+    <i class="fas fa-exclamation-circle" style="margin-right:5px;"></i>Weak &lt; 40% ({{ weak_rows|length }})
+  </button>
+</div>
+
+{% if rows %}
+
+<!-- reusable weekly + consolidated + subjects detail macro -->
+{% comment %}Detail block used in every tab{% endcomment %}
+
+<!-- ── HIGH PERFORMANCE ───────────────────────────────────────────────── -->
+<div class="tab-section" id="tab-high" style="display:none;">
+  <div class="section-heading high"><i class="fas fa-trophy"></i> High Performance Students (&ge; 70%)</div>
+  {% if high_rows %}
+    {% for row in high_rows %}
+    <div class="student-card {{ row.category }}-card" id="card-high-{{ forloop.counter }}" data-name="{{ row.student.name|lower }}" data-email="{{ row.student.email|lower }}">
+      <div class="student-header" onclick="toggleCard('card-high-{{ forloop.counter }}')">
+        <div class="student-info">
+          <div class="avatar {{ row.category }}">{{ row.student.name|slice:":1"|upper }}</div>
+          <div>
+            <div class="student-name">{{ row.student.name }} <span class="cat-badge cat-high" style="margin-left:8px;">High</span></div>
+            <div class="student-meta">{{ row.student.email }} &nbsp;|&nbsp; Sem {{ row.student.semester }} &nbsp;|&nbsp; {{ row.student.course }}</div>
+          </div>
+        </div>
+        <div class="summary-chips">
+          <span class="chip green">
+            <i class="fas fa-star" style="margin-right:4px;font-size:10px;"></i>
+            {{ row.grand_score }} / {{ fixed_total_possible }}
+          </span>
+          {% if row.pct is not None %}<span class="chip blue">{{ row.pct }}%</span>{% endif %}
+          <span class="chip orange"><i class="fas fa-clock" style="margin-right:4px;font-size:10px;"></i>{{ row.total_time }}s</span>
+          <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+      </div>
+      <div class="student-detail">
+        {% if row.weekly_list %}
+        <div style="margin-bottom:16px;">
+          <div class="cons-section-title" style="margin-bottom:10px;"><i class="fas fa-calendar-week" style="margin-right:5px;color:#facc15;"></i>Weekly Performance</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+            {% for w in row.weekly_list %}
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(250,204,21,0.25);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:12px 12px 0 0;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><div style="font-size:13px;font-weight:700;color:#fde68a;">{{ w.label }}</div><div style="font-size:10px;color:#94a3b8;margin-top:1px;">{{ w.date_range }}</div></div>
+                <div style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:700;color:#facc15;">{{ w.pct }}%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <div style="flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;"><div style="width:{{ w.pct }}%;height:100%;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:4px;"></div></div>
+                <span style="font-size:11px;font-weight:700;color:#fde68a;min-width:55px;text-align:right;">{{ w.score }}/{{ w.possible }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#60cfff;"><i class="fas fa-bolt"></i> {{ w.xp }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">XP</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#4ade80;">{{ w.attempts }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Levels</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#fb923c;">{{ w.time }}s</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Time</div></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.cons_scores %}
+        <div class="cons-section">
+          <div class="cons-section-title"><i class="fas fa-trophy" style="margin-right:5px;color:#facc15;"></i>Consolidated Scores — All Types</div>
+          <div class="cons-grid">
+            {% for cs in row.cons_scores %}
+            <div class="cons-card">
+              <div class="cons-unit" title="{{ cs.unit_name }}">{{ cs.unit_name }}</div>
+              {% if cs.module_name %}<div class="cons-module-lbl"><i class="fas fa-layer-group" style="font-size:10px;margin-right:3px;"></i>{{ cs.module_name }}</div>{% endif %}
+              <div class="cons-score-row">
+                <div class="cons-score-num">{{ cs.total_score|floatformat:1 }}<span style="font-size:12px;color:#94a3b8;-webkit-text-fill-color:#94a3b8;"> / {{ cs.total_possible|floatformat:1 }}</span></div>
+                <div class="cons-bar-bg">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 as cpct %}<div class="cons-bar-fill" style="width:{{ cpct }}%;"></div>{% else %}<div class="cons-bar-fill" style="width:0%;"></div>{% endif %}</div>
+                <span class="cons-pct">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 %}%{% else %}0%{% endif %}</span>
+              </div>
+              <div class="cons-types">{% with done=cs.types_completed %}{% for code, label in types_list %}{% if code in done %}<span class="cons-type-chip done"><i class="fas fa-check" style="font-size:9px;margin-right:2px;"></i>{{ label }}</span>{% else %}<span class="cons-type-chip pending">{{ label }}</span>{% endif %}{% endfor %}{% endwith %}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.subjects %}{% for subject, type_map in row.subjects.items %}
+        <div class="subject-block">
+          <div class="subject-title"><i class="fas fa-book"></i>{{ subject }}</div>
+          <div class="perf-table-wrap"><table><thead><tr><th>Question Type</th><th>Level</th><th>Score</th><th>Time Taken</th><th>Attempted At</th></tr></thead>
+          <tbody>{% for q_type, perfs in type_map.items %}{% for p in perfs %}<tr>{% if forloop.first %}<td rowspan="{{ perfs|length }}" style="font-weight:600;color:#e0e8ff;">{{ q_type }}</td>{% endif %}<td><span class="level-badge level-{{ p.level }}">{% if p.level == 1 %}Beginner{% elif p.level == 2 %}Intermediate{% else %}Advanced{% endif %}</span></td><td><div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:{% if p.total > 0 %}{% widthratio p.score p.total 100 %}{% else %}0{% endif %}%;background:linear-gradient(90deg,#2575fc,#6a11cb);"></div></div><span class="score-text">{{ p.score }}/{{ p.total }}</span></div></td><td class="time-cell">{{ p.time_taken }}s</td><td class="time-cell">{{ p.attempted_at|date:"d M Y, g:i a" }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>
+        </div>
+        {% endfor %}{% else %}<p class="no-perf"><i class="fas fa-info-circle" style="margin-right:6px;"></i>No quiz attempts yet.</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state" style="padding:30px 0;"><i class="fas fa-info-circle"></i> No high performance students yet.</div>
+  {% endif %}
+</div>
+
+<!-- ── AVERAGE PERFORMANCE ────────────────────────────────────────────── -->
+<div class="tab-section" id="tab-average" style="display:none;">
+  <div class="section-heading average"><i class="fas fa-chart-line"></i> Average Performance Students (40&ndash;69%)</div>
+  {% if average_rows %}
+    {% for row in average_rows %}
+    <div class="student-card {{ row.category }}-card" id="card-avg-{{ forloop.counter }}" data-name="{{ row.student.name|lower }}" data-email="{{ row.student.email|lower }}">
+      <div class="student-header" onclick="toggleCard('card-avg-{{ forloop.counter }}')">
+        <div class="student-info">
+          <div class="avatar {{ row.category }}">{{ row.student.name|slice:":1"|upper }}</div>
+          <div>
+            <div class="student-name">{{ row.student.name }} <span class="cat-badge cat-average" style="margin-left:8px;">Average</span></div>
+            <div class="student-meta">{{ row.student.email }} &nbsp;|&nbsp; Sem {{ row.student.semester }} &nbsp;|&nbsp; {{ row.student.course }}</div>
+          </div>
+        </div>
+        <div class="summary-chips">
+          <span class="chip yellow"><i class="fas fa-star" style="margin-right:4px;font-size:10px;"></i>{{ row.grand_score }} / {{ fixed_total_possible }}</span>
+          {% if row.pct is not None %}<span class="chip blue">{{ row.pct }}%</span>{% endif %}
+          <span class="chip orange"><i class="fas fa-clock" style="margin-right:4px;font-size:10px;"></i>{{ row.total_time }}s</span>
+          <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+      </div>
+      <div class="student-detail">
+        {% if row.weekly_list %}
+        <div style="margin-bottom:16px;">
+          <div class="cons-section-title" style="margin-bottom:10px;"><i class="fas fa-calendar-week" style="margin-right:5px;color:#facc15;"></i>Weekly Performance</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+            {% for w in row.weekly_list %}
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(250,204,21,0.25);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:12px 12px 0 0;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><div style="font-size:13px;font-weight:700;color:#fde68a;">{{ w.label }}</div><div style="font-size:10px;color:#94a3b8;margin-top:1px;">{{ w.date_range }}</div></div>
+                <div style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:700;color:#facc15;">{{ w.pct }}%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <div style="flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;"><div style="width:{{ w.pct }}%;height:100%;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:4px;"></div></div>
+                <span style="font-size:11px;font-weight:700;color:#fde68a;min-width:55px;text-align:right;">{{ w.score }}/{{ w.possible }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#60cfff;"><i class="fas fa-bolt"></i> {{ w.xp }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">XP</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#4ade80;">{{ w.attempts }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Levels</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#fb923c;">{{ w.time }}s</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Time</div></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.cons_scores %}
+        <div class="cons-section">
+          <div class="cons-section-title"><i class="fas fa-trophy" style="margin-right:5px;color:#facc15;"></i>Consolidated Scores — All Types</div>
+          <div class="cons-grid">
+            {% for cs in row.cons_scores %}
+            <div class="cons-card">
+              <div class="cons-unit" title="{{ cs.unit_name }}">{{ cs.unit_name }}</div>
+              {% if cs.module_name %}<div class="cons-module-lbl"><i class="fas fa-layer-group" style="font-size:10px;margin-right:3px;"></i>{{ cs.module_name }}</div>{% endif %}
+              <div class="cons-score-row">
+                <div class="cons-score-num">{{ cs.total_score|floatformat:1 }}<span style="font-size:12px;color:#94a3b8;-webkit-text-fill-color:#94a3b8;"> / {{ cs.total_possible|floatformat:1 }}</span></div>
+                <div class="cons-bar-bg">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 as cpct %}<div class="cons-bar-fill" style="width:{{ cpct }}%;"></div>{% else %}<div class="cons-bar-fill" style="width:0%;"></div>{% endif %}</div>
+                <span class="cons-pct">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 %}%{% else %}0%{% endif %}</span>
+              </div>
+              <div class="cons-types">{% with done=cs.types_completed %}{% for code, label in types_list %}{% if code in done %}<span class="cons-type-chip done"><i class="fas fa-check" style="font-size:9px;margin-right:2px;"></i>{{ label }}</span>{% else %}<span class="cons-type-chip pending">{{ label }}</span>{% endif %}{% endfor %}{% endwith %}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.subjects %}{% for subject, type_map in row.subjects.items %}
+        <div class="subject-block">
+          <div class="subject-title"><i class="fas fa-book"></i>{{ subject }}</div>
+          <div class="perf-table-wrap"><table><thead><tr><th>Question Type</th><th>Level</th><th>Score</th><th>Time Taken</th><th>Attempted At</th></tr></thead>
+          <tbody>{% for q_type, perfs in type_map.items %}{% for p in perfs %}<tr>{% if forloop.first %}<td rowspan="{{ perfs|length }}" style="font-weight:600;color:#e0e8ff;">{{ q_type }}</td>{% endif %}<td><span class="level-badge level-{{ p.level }}">{% if p.level == 1 %}Beginner{% elif p.level == 2 %}Intermediate{% else %}Advanced{% endif %}</span></td><td><div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:{% if p.total > 0 %}{% widthratio p.score p.total 100 %}{% else %}0{% endif %}%;background:linear-gradient(90deg,#2575fc,#6a11cb);"></div></div><span class="score-text">{{ p.score }}/{{ p.total }}</span></div></td><td class="time-cell">{{ p.time_taken }}s</td><td class="time-cell">{{ p.attempted_at|date:"d M Y, g:i a" }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>
+        </div>
+        {% endfor %}{% else %}<p class="no-perf"><i class="fas fa-info-circle" style="margin-right:6px;"></i>No quiz attempts yet.</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state" style="padding:30px 0;"><i class="fas fa-info-circle"></i> No average performance students yet.</div>
+  {% endif %}
+</div>
+
+<!-- ── WEAK PERFORMANCE ───────────────────────────────────────────────── -->
+<div class="tab-section" id="tab-weak" style="display:none;">
+  <div class="section-heading weak"><i class="fas fa-exclamation-circle"></i> Weak Performance Students (&lt; 40%)</div>
+  {% if weak_rows %}
+    {% for row in weak_rows %}
+    <div class="student-card {{ row.category }}-card" id="card-weak-{{ forloop.counter }}" data-name="{{ row.student.name|lower }}" data-email="{{ row.student.email|lower }}">
+      <div class="student-header" onclick="toggleCard('card-weak-{{ forloop.counter }}')">
+        <div class="student-info">
+          <div class="avatar {{ row.category }}">{{ row.student.name|slice:":1"|upper }}</div>
+          <div>
+            <div class="student-name">{{ row.student.name }} <span class="cat-badge cat-weak" style="margin-left:8px;">Weak</span></div>
+            <div class="student-meta">{{ row.student.email }} &nbsp;|&nbsp; Sem {{ row.student.semester }} &nbsp;|&nbsp; {{ row.student.course }}</div>
+          </div>
+        </div>
+        <div class="summary-chips">
+          <span class="chip red"><i class="fas fa-star" style="margin-right:4px;font-size:10px;"></i>{{ row.grand_score }} / {{ fixed_total_possible }}</span>
+          {% if row.pct is not None %}<span class="chip blue">{{ row.pct }}%</span>{% endif %}
+          <span class="chip orange"><i class="fas fa-clock" style="margin-right:4px;font-size:10px;"></i>{{ row.total_time }}s</span>
+          <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+      </div>
+      <div class="student-detail">
+        {% if row.weekly_list %}
+        <div style="margin-bottom:16px;">
+          <div class="cons-section-title" style="margin-bottom:10px;"><i class="fas fa-calendar-week" style="margin-right:5px;color:#facc15;"></i>Weekly Performance</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+            {% for w in row.weekly_list %}
+            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(250,204,21,0.25);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:12px 12px 0 0;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><div style="font-size:13px;font-weight:700;color:#fde68a;">{{ w.label }}</div><div style="font-size:10px;color:#94a3b8;margin-top:1px;">{{ w.date_range }}</div></div>
+                <div style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:700;color:#facc15;">{{ w.pct }}%</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <div style="flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;"><div style="width:{{ w.pct }}%;height:100%;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:4px;"></div></div>
+                <span style="font-size:11px;font-weight:700;color:#fde68a;min-width:55px;text-align:right;">{{ w.score }}/{{ w.possible }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#60cfff;"><i class="fas fa-bolt"></i> {{ w.xp }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">XP</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#4ade80;">{{ w.attempts }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Levels</div></div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#fb923c;">{{ w.time }}s</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Time</div></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.cons_scores %}
+        <div class="cons-section">
+          <div class="cons-section-title"><i class="fas fa-trophy" style="margin-right:5px;color:#facc15;"></i>Consolidated Scores — All Types</div>
+          <div class="cons-grid">
+            {% for cs in row.cons_scores %}
+            <div class="cons-card">
+              <div class="cons-unit" title="{{ cs.unit_name }}">{{ cs.unit_name }}</div>
+              {% if cs.module_name %}<div class="cons-module-lbl"><i class="fas fa-layer-group" style="font-size:10px;margin-right:3px;"></i>{{ cs.module_name }}</div>{% endif %}
+              <div class="cons-score-row">
+                <div class="cons-score-num">{{ cs.total_score|floatformat:1 }}<span style="font-size:12px;color:#94a3b8;-webkit-text-fill-color:#94a3b8;"> / {{ cs.total_possible|floatformat:1 }}</span></div>
+                <div class="cons-bar-bg">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 as cpct %}<div class="cons-bar-fill" style="width:{{ cpct }}%;"></div>{% else %}<div class="cons-bar-fill" style="width:0%;"></div>{% endif %}</div>
+                <span class="cons-pct">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 %}%{% else %}0%{% endif %}</span>
+              </div>
+              <div class="cons-types">{% with done=cs.types_completed %}{% for code, label in types_list %}{% if code in done %}<span class="cons-type-chip done"><i class="fas fa-check" style="font-size:9px;margin-right:2px;"></i>{{ label }}</span>{% else %}<span class="cons-type-chip pending">{{ label }}</span>{% endif %}{% endfor %}{% endwith %}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if row.subjects %}{% for subject, type_map in row.subjects.items %}
+        <div class="subject-block">
+          <div class="subject-title"><i class="fas fa-book"></i>{{ subject }}</div>
+          <div class="perf-table-wrap"><table><thead><tr><th>Question Type</th><th>Level</th><th>Score</th><th>Time Taken</th><th>Attempted At</th></tr></thead>
+          <tbody>{% for q_type, perfs in type_map.items %}{% for p in perfs %}<tr>{% if forloop.first %}<td rowspan="{{ perfs|length }}" style="font-weight:600;color:#e0e8ff;">{{ q_type }}</td>{% endif %}<td><span class="level-badge level-{{ p.level }}">{% if p.level == 1 %}Beginner{% elif p.level == 2 %}Intermediate{% else %}Advanced{% endif %}</span></td><td><div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:{% if p.total > 0 %}{% widthratio p.score p.total 100 %}{% else %}0{% endif %}%;background:linear-gradient(90deg,#2575fc,#6a11cb);"></div></div><span class="score-text">{{ p.score }}/{{ p.total }}</span></div></td><td class="time-cell">{{ p.time_taken }}s</td><td class="time-cell">{{ p.attempted_at|date:"d M Y, g:i a" }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>
+        </div>
+        {% endfor %}{% else %}<p class="no-perf"><i class="fas fa-info-circle" style="margin-right:6px;"></i>No quiz attempts yet.</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state" style="padding:30px 0;"><i class="fas fa-info-circle"></i> No weak performance students yet.</div>
+  {% endif %}
+</div>
+
+<!-- ── ALL ────────────────────────────────────────────────────────────── -->
+<div class="tab-section" id="tab-all">
+  <div class="section-heading all"><i class="fas fa-users"></i> All Students</div>
+  {% for row in rows %}
+  <div class="student-card {{ row.category }}-card" id="card-all-{{ forloop.counter }}" data-name="{{ row.student.name|lower }}" data-email="{{ row.student.email|lower }}">
+
+    <div class="student-header" onclick="toggleCard('card-all-{{ forloop.counter }}')">
+      <div class="student-info">
+        <div class="avatar {{ row.category }}">{{ row.student.name|slice:":1"|upper }}</div>
+        <div>
+          <div class="student-name">
+            {{ row.student.name }}
+            {% if row.category == 'high' %}<span class="cat-badge cat-high" style="margin-left:8px;">High</span>
+            {% elif row.category == 'average' %}<span class="cat-badge cat-average" style="margin-left:8px;">Average</span>
+            {% elif row.category == 'weak' %}<span class="cat-badge cat-weak" style="margin-left:8px;">Weak</span>
+            {% endif %}
+          </div>
+          <div class="student-meta">{{ row.student.email }} &nbsp;|&nbsp; Sem {{ row.student.semester }} &nbsp;|&nbsp; {{ row.student.course }}</div>
+        </div>
+      </div>
+      <div class="summary-chips">
+        {% if row.grand_score > 0 or row.category != 'no_attempt' %}
+          <span class="chip {% if row.category == 'high' %}green{% elif row.category == 'average' %}yellow{% elif row.category == 'weak' %}red{% else %}grey{% endif %}">
+            <i class="fas fa-star" style="margin-right:4px;font-size:10px;"></i>
+            {{ row.grand_score }} / {{ fixed_total_possible }}
+          </span>
+          {% if row.pct is not None %}<span class="chip blue">{{ row.pct }}%</span>{% endif %}
+        {% else %}
+          <span class="chip grey">No attempts yet</span>
+        {% endif %}
+        <span class="chip orange"><i class="fas fa-clock" style="margin-right:4px;font-size:10px;"></i>{{ row.total_time }}s</span>
+        <i class="fas fa-chevron-down toggle-icon"></i>
+      </div>
+    </div>
+
+    <div class="student-detail">
+
+      <!-- Weekly performance -->
+      {% if row.weekly_list %}
+      <div style="margin-bottom:16px;">
+        <div class="cons-section-title" style="margin-bottom:10px;"><i class="fas fa-calendar-week" style="margin-right:5px;color:#facc15;"></i>Weekly Performance</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+          {% for w in row.weekly_list %}
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(250,204,21,0.25);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:12px 12px 0 0;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div><div style="font-size:13px;font-weight:700;color:#fde68a;">{{ w.label }}</div><div style="font-size:10px;color:#94a3b8;margin-top:1px;">{{ w.date_range }}</div></div>
+              <div style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:700;color:#facc15;">{{ w.pct }}%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <div style="flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;"><div style="width:{{ w.pct }}%;height:100%;background:linear-gradient(90deg,#facc15,#fb923c);border-radius:4px;"></div></div>
+              <span style="font-size:11px;font-weight:700;color:#fde68a;min-width:55px;text-align:right;">{{ w.score }}/{{ w.possible }}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+              <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#60cfff;"><i class="fas fa-bolt"></i> {{ w.xp }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">XP</div></div>
+              <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#4ade80;">{{ w.attempts }}</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Levels</div></div>
+              <div style="background:rgba(255,255,255,0.05);border-radius:7px;padding:6px;text-align:center;"><div style="font-size:13px;font-weight:800;color:#fb923c;">{{ w.time }}s</div><div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-top:1px;">Time</div></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Consolidated scores -->
+      {% if row.cons_scores %}
+      <div class="cons-section">
+        <div class="cons-section-title"><i class="fas fa-trophy" style="margin-right:5px;color:#facc15;"></i>Consolidated Scores — All Types</div>
+        <div class="cons-grid">
+          {% for cs in row.cons_scores %}
+          <div class="cons-card">
+            <div class="cons-unit" title="{{ cs.unit_name }}">{{ cs.unit_name }}</div>
+            {% if cs.module_name %}<div class="cons-module-lbl"><i class="fas fa-layer-group" style="font-size:10px;margin-right:3px;"></i>{{ cs.module_name }}</div>{% endif %}
+            <div class="cons-score-row">
+              <div class="cons-score-num">{{ cs.total_score|floatformat:1 }}<span style="font-size:12px;color:#94a3b8;-webkit-text-fill-color:#94a3b8;"> / {{ cs.total_possible|floatformat:1 }}</span></div>
+              <div class="cons-bar-bg">
+                {% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 as cpct %}
+                <div class="cons-bar-fill" style="width:{{ cpct }}%;"></div>
+                {% else %}<div class="cons-bar-fill" style="width:0%;"></div>{% endif %}
+              </div>
+              <span class="cons-pct">{% if cs.total_possible > 0 %}{% widthratio cs.total_score cs.total_possible 100 %}%{% else %}0%{% endif %}</span>
+            </div>
+            <div class="cons-types">
+              {% with done=cs.types_completed %}
+              {% for code, label in types_list %}
+              {% if code in done %}<span class="cons-type-chip done"><i class="fas fa-check" style="font-size:9px;margin-right:2px;"></i>{{ label }}</span>
+              {% else %}<span class="cons-type-chip pending">{{ label }}</span>{% endif %}
+              {% endfor %}
+              {% endwith %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Per-subject performance detail -->
+      {% if row.subjects %}
+        {% for subject, type_map in row.subjects.items %}
+        <div class="subject-block">
+          <div class="subject-title"><i class="fas fa-book"></i>{{ subject }}</div>
+          <div class="perf-table-wrap">
+            <table>
+              <thead><tr><th>Question Type</th><th>Level</th><th>Score</th><th>Time Taken</th><th>Attempted At</th></tr></thead>
+              <tbody>
+                {% for q_type, perfs in type_map.items %}
+                  {% for p in perfs %}
+                  <tr>
+                    {% if forloop.first %}<td rowspan="{{ perfs|length }}" style="font-weight:600;color:#e0e8ff;">{{ q_type }}</td>{% endif %}
+                    <td><span class="level-badge level-{{ p.level }}">{% if p.level == 1 %}Beginner{% elif p.level == 2 %}Intermediate{% else %}Advanced{% endif %}</span></td>
+                    <td>
+                      <div class="score-bar-wrap">
+                        <div class="score-bar-bg"><div class="score-bar-fill" style="width:{% if p.total > 0 %}{% widthratio p.score p.total 100 %}{% else %}0{% endif %}%;background:linear-gradient(90deg,#2575fc,#6a11cb);"></div></div>
+                        <span class="score-text">{{ p.score }}/{{ p.total }}</span>
+                      </div>
+                    </td>
+                    <td class="time-cell">{{ p.time_taken }}s</td>
+                    <td class="time-cell">{{ p.attempted_at|date:"d M Y, g:i a" }}</td>
+                  </tr>
+                  {% endfor %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="no-perf"><i class="fas fa-info-circle" style="margin-right:6px;"></i>This student hasn't attempted any quiz yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+  <div class="empty-state">
+    <i class="fas fa-users-slash"></i>
+    No approved students found.
+  </div>
+{% endif %}
+
+<script>
+  function toggleCard(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).style.display = 'block';
+    btn.classList.add('active');
+  }
+
+  function filterStudents() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.student-card').forEach(card => {
+      const name  = (card.dataset.name  || '').toLowerCase();
+      const email = (card.dataset.email || '').toLowerCase();
+      card.style.display = (name.includes(q) || email.includes(q)) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

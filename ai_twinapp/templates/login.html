@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome (for back icon) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Background Image */
+    .background {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      z-index: 0;
+    }
+
+    /* Back Button */
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #0c0b0bff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.3s ease, color 0.3s ease;
+      z-index: 10;
+    }
+
+    .back-button:hover {
+      background-color: rgba(255, 255, 255, 0.4);
+      color: #000;
+    }
+
+    /* Login Box */
+    .login-container {
+      max-width: 400px;
+      margin: 80px auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 40px 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      color: #0e0c0cff;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 15px;
+    }
+
+    .input-group input::placeholder {
+      color: #0c0c0cff;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #6a11cb;
+      background-image: linear-gradient(to right, #2575fc, #6a11cb);
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    /* Password Strength Validation */
+    .password-validation {
+      font-size: 12px;
+      color: #ff6b6b;
+      margin-top: 5px;
+    }
+
+    .password-validation span {
+      display: block;
+    }
+
+    .valid {
+      color: #32e67f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Image -->
+  <div class="background"></div>
+
+  <!-- Back to Home Button -->
+  <a href="/" class="back-button">
+    <i class="fas fa-arrow-left"></i> Home
+  </a>
+
+  <!-- Login Form -->
+  <div class="login-container">
+    <h2>Welcome Back</h2>
+    <form id="login-form" method="POST">
+      {% csrf_token %}
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required />
+      </div>
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        <div id="password-validation" class="password-validation">
+          <span id="min-length" class="invalid">* Minimum 8 characters required</span>
+          <span id="uppercase" class="invalid">* At least one uppercase letter</span>
+          <span id="lowercase" class="invalid">* At least one lowercase letter</span>
+          <span id="number" class="invalid">* At least one number</span>
+          <span id="special" class="invalid">* At least one special character</span>
+        </div>
+      </div>
+      <button type="submit" class="login-btn">Login</button>
+      <a href="/register/">Don't have an account? Register here</a>
+    </form>
+  </div>
+
+  <script>
+    // Password Validation
+    const password = document.getElementById('password');
+    const validationMessages = {
+      minLength: document.getElementById('min-length'),
+      uppercase: document.getElementById('uppercase'),
+      lowercase: document.getElementById('lowercase'),
+      number: document.getElementById('number'),
+      special: document.getElementById('special'),
+    };
+
+    // Password Strength Patterns
+    const passwordPatterns = {
+      minLength: /^(?=.{8,})/,
+      uppercase: /[A-Z]/,
+      lowercase: /[a-z]/,
+      number: /\d/,
+      special: /[!@#$%^&*(),.?":{}|<>]/,
+    };
+
+    // Listen to password input and validate
+    password.addEventListener('input', function () {
+      const passwordValue = password.value;
+
+      // Check each pattern and display validation feedback
+      if (passwordPatterns.minLength.test(passwordValue)) {
+        validationMessages.minLength.classList.replace('invalid', 'valid');
+      } else {
+        validationMessages.minLength.classList.replace('valid', 'invalid');
+      }
+
+      if (passwordPatterns.uppercase.test(passwordValue)) {
+        validationMessages.uppercase.classList.replace('invalid', 'valid');
+      } else {
+        validationMessages.uppercase.classList.replace('valid', 'invalid');
+      }
+
+      if (passwordPatterns.lowercase.test(passwordValue)) {
+        validationMessages.lowercase.classList.replace('invalid', 'valid');
+      } else {
+        validationMessages.lowercase.classList.replace('valid', 'invalid');
+      }
+
+      if (passwordPatterns.number.test(passwordValue)) {
+        validationMessages.number.classList.replace('invalid', 'valid');
+      } else {
+        validationMessages.number.classList.replace('valid', 'invalid');
+      }
+
+      if (passwordPatterns.special.test(passwordValue)) {
+        validationMessages.special.classList.replace('invalid', 'valid');
+      } else {
+        validationMessages.special.classList.replace('valid', 'invalid');
+      }
+    });
+
+    // Optional: Prevent form submission if password is not strong enough
+    document.getElementById('login-form').addEventListener('submit', function (event) {
+      if (
+        !passwordPatterns.minLength.test(password.value) ||
+        !passwordPatterns.uppercase.test(password.value) ||
+        !passwordPatterns.lowercase.test(password.value) ||
+        !passwordPatterns.number.test(password.value) ||
+        !passwordPatterns.special.test(password.value)
+      ) {
+        event.preventDefault();
+        alert("Your password does not meet the required criteria.");
+      }
+    });
+  </script>
+
+</body>
+</html>

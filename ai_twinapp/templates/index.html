@@ -1,0 +1,405 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Home - Gamified Learning Platform</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+
+  <style>
+    /* ── Hero reset ──────────────────────────────────────────────────────── */
+    #hero.hero {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      background: #0a0a1a;
+    }
+
+    /* Hide the default <img> tag used by the template theme */
+    #hero.hero > img { display: none !important; }
+
+    /* ── Background photo ────────────────────────────────────────────────── */
+    .hero-bg-photo {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    /* Deep overlay so text is crisp */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        rgba(5, 3, 28, 0.90) 0%,
+        rgba(10, 6, 40, 0.82) 45%,
+        rgba(3, 18, 45, 0.75) 100%
+      );
+      z-index: 1;
+    }
+
+    /* Purple left accent column */
+    .hero-accent {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #7c3aed, #2563eb, #06b6d4);
+      z-index: 2;
+    }
+
+    /* ── Content layer ───────────────────────────────────────────────────── */
+    #hero .container { position: relative; z-index: 3; padding-top: 100px; padding-bottom: 120px; }
+
+    /* Site title badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(124, 58, 237, 0.5);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #c4b5fd;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    /* Headline */
+    #hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 0;
+    }
+    #hero h1 .gradient-text {
+      background: linear-gradient(90deg, #a78bfa 0%, #38bdf8 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Sub-heading */
+    #hero .hero-desc {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.68);
+      max-width: 520px;
+      margin-top: 20px;
+      line-height: 1.8;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* CTA buttons */
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 36px;
+    }
+    .btn-cta-primary {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff; padding: 14px 32px; border-radius: 50px;
+      font-size: 0.97rem; font-weight: 700; text-decoration: none;
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.45);
+      transition: transform 0.22s, box-shadow 0.22s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .btn-cta-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(124, 58, 237, 0.65);
+      color: #fff;
+    }
+    .btn-cta-ghost {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #fff; padding: 14px 32px; border-radius: 50px;
+      font-size: 0.97rem; font-weight: 600; text-decoration: none;
+      transition: background 0.22s, transform 0.22s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .btn-cta-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-3px);
+      color: #fff;
+    }
+
+    /* ── Stat chips row ──────────────────────────────────────────────────── */
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 52px;
+    }
+    .h-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .h-chip .chip-icon { font-size: 1.4rem; }
+    .h-chip .chip-text .val {
+      font-size: 1.1rem; font-weight: 800;
+      color: #e0d7ff; display: block; line-height: 1.2;
+    }
+    .h-chip .chip-text .lbl {
+      font-size: 0.68rem; color: rgba(255,255,255,0.45);
+      text-transform: uppercase; letter-spacing: 0.8px;
+    }
+
+    /* ── Right panel: feature cards ─────────────────────────────────────── */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-left: 30px;
+    }
+    .feat-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px 20px;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+      cursor: default;
+    }
+    .feat-card:hover {
+      border-color: rgba(167, 139, 250, 0.55);
+      background: rgba(124, 58, 237, 0.12);
+      transform: translateX(5px);
+    }
+    .feat-card .fc-icon {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .feat-card .fc-body h4 {
+      font-size: 0.9rem; font-weight: 700; color: #fff;
+      margin: 0 0 3px; font-family: 'Poppins', sans-serif;
+    }
+    .feat-card .fc-body p {
+      font-size: 0.75rem; color: rgba(255,255,255,0.5);
+      margin: 0; line-height: 1.5; font-family: 'Poppins', sans-serif;
+    }
+    .ic-purple { background: rgba(124,58,237,0.25); }
+    .ic-blue   { background: rgba(37,99,235,0.25); }
+    .ic-cyan   { background: rgba(6,182,212,0.25); }
+    .ic-green  { background: rgba(16,185,129,0.25); }
+    .ic-amber  { background: rgba(245,158,11,0.25); }
+
+    /* ── Bottom ticker ───────────────────────────────────────────────────── */
+    .ticker-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0, 0, 0, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      padding: 11px 0;
+      z-index: 4;
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 64px;
+      white-space: nowrap;
+      animation: ticker 30s linear infinite;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.4px;
+      font-family: 'Poppins', sans-serif;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── Responsive tweaks ───────────────────────────────────────────────── */
+    @media (max-width: 991px) {
+      .hero-right { padding-left: 0; margin-top: 48px; }
+      #hero .container { padding-top: 90px; padding-bottom: 80px; }
+    }
+  </style>
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+      <a href="/" class="logo d-flex align-items-center me-auto me-lg-0">
+        <h1 class="sitename">Gamified Learning Platform</h1><span>.</span>
+      </a>
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="#hero" class="active">Home</a></li>
+          <li class="dropdown">
+            <a href="#"><span>Login</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="/login/">Student</a></li>
+              <li><a href="/teacherlogin/">Teacher</a></li>
+              <li><a href="/adminlogin/">Admin</a></li>
+            </ul>
+          </li>
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ── Hero Section ─────────────────────────────────────────────────── -->
+    <section id="hero" class="hero section dark-background">
+
+      <!-- Photo background -->
+      <div class="hero-bg-photo"></div>
+
+      <!-- Dark overlay -->
+      <div class="hero-overlay"></div>
+
+      <!-- Left accent bar -->
+      <div class="hero-accent"></div>
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row align-items-center g-5">
+
+          <!-- ── Left column: text ── -->
+          <div class="col-lg-6">
+
+            <div class="hero-badge">
+              <span class="dot"></span> AI-Powered Learning
+            </div>
+
+            <h1>
+              Level Up Your<br>
+              <span class="gradient-text">Learning Journey</span>
+            </h1>
+
+            <p class="hero-desc">
+              Master any subject through intelligent quizzes, AI-generated question banks,
+              real-time performance tracking and personalised study plans.
+            </p>
+
+            <div class="hero-cta">
+              <a href="/login/" class="btn-cta-primary">
+                <i class="bi bi-person-fill"></i> Student Login
+              </a>
+              <a href="/register/" class="btn-cta-ghost">
+                <i class="bi bi-plus-circle"></i> Register Free
+              </a>
+            </div>
+
+            <!-- Stat chips -->
+            
+          </div>
+
+          <!-- ── Right column: feature cards ── -->
+          
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Scrolling ticker -->
+      <div class="ticker-wrap">
+        <div class="ticker-inner">
+          <span>🏆 Achievement Test</span>
+          <span>⚡ Creativity Test</span>
+          <span>🧠 Bloom's Taxonomy</span>
+          <span>📊 Performance Analytics</span>
+          <span>🎯 Beginner → Advanced</span>
+          <span>🤖 AI-Generated Questions</span>
+          <span>⏸ Pause &amp; Resume</span>
+          <span>📚 Module-wise Learning</span>
+          <span>🔒 Secure &amp; Private</span>
+          <span>🌐 Multi-University Support</span>
+          <!-- duplicate for seamless loop -->
+          <span>🏆 Achievement Test</span>
+          <span>⚡ Creativity Test</span>
+          <span>🧠 Bloom's Taxonomy</span>
+          <span>📊 Performance Analytics</span>
+          <span>🎯 Beginner → Advanced</span>
+          <span>🤖 AI-Generated Questions</span>
+          <span>⏸ Pause &amp; Resume</span>
+          <span>📚 Module-wise Learning</span>
+          <span>🔒 Secure &amp; Private</span>
+          <span>🌐 Multi-University Support</span>
+        </div>
+      </div>
+
+    </section>
+    <!-- /Hero Section -->
+
+    <section id="team" class="team section">
+      <div class="container section-title" data-aos="fade-up"></div>
+    </section>
+
+  </main>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center">
+    <i class="bi bi-arrow-up-short"></i>
+  </a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/php-email-form/validate.js' %}"></script>
+  <script src="{% static 'assets/vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/imagesloaded/imagesloaded.pkgd.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/isotope-layout/isotope.pkgd.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/purecounter/purecounter_vanilla.js' %}"></script>
+
+  <!-- Main JS File -->
+  <script src="{% static 'assets/js/main.js' %}"></script>
+
+</body>
+</html>

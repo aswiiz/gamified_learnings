@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Edit Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(5,8,30,0.72), rgba(5,8,30,0.72)),
+        url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85')
+        no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 60px;
+    }
+
+    /* Back button */
+    .back-btn {
+      position: fixed;
+      top: 20px; left: 20px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 9px 18px; border-radius: 50px;
+      font-size: 13px; font-weight: 500; text-decoration: none;
+      backdrop-filter: blur(10px); transition: background .2s; z-index: 100;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.28); color: #fff; }
+
+    /* Card */
+    .edit-card {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.55);
+    }
+
+    /* Card header */
+    .card-header {
+      background: linear-gradient(135deg, rgba(124,58,237,0.55), rgba(37,99,235,0.45));
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .card-header .icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: #e0d7ff;
+    }
+    .card-header h2 {
+      font-size: 1.25rem; font-weight: 700; color: #fff;
+      margin: 0;
+    }
+    .card-header p {
+      font-size: 0.78rem; color: rgba(255,255,255,0.55); margin: 2px 0 0;
+    }
+
+    /* Form body */
+    .form-body { padding: 8px 0; }
+
+    /* Section divider */
+    .section-label {
+      padding: 14px 32px 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    /* Field row */
+    .field-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .field-row:last-of-type { border-bottom: none; }
+
+    .field-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; margin-top: 24px;
+    }
+    .fi-purple { background: rgba(124,58,237,0.25); color: #a78bfa; }
+    .fi-blue   { background: rgba(37,99,235,0.25);  color: #93c5fd; }
+    .fi-cyan   { background: rgba(6,182,212,0.25);  color: #67e8f9; }
+    .fi-green  { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+    .fi-amber  { background: rgba(245,158,11,0.25); color: #fcd34d; }
+    .fi-rose   { background: rgba(244,63,94,0.25);  color: #fda4af; }
+    .fi-indigo { background: rgba(99,102,241,0.25); color: #c7d2fe; }
+
+    .field-body { flex: 1; min-width: 0; }
+
+    label {
+      display: block;
+      font-size: 0.71rem; font-weight: 700;
+      color: rgba(255,255,255,0.42);
+      text-transform: uppercase; letter-spacing: 0.9px;
+      margin-bottom: 6px;
+    }
+    .required-star { color: #f87171; margin-left: 2px; }
+    .optional-tag {
+      color: rgba(255,255,255,0.3); font-weight: 400;
+      font-size: 0.65rem; text-transform: none; letter-spacing: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.09);
+      color: #f1f5f9;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color .2s, background .2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      border-color: #7c3aed;
+      background: rgba(124,58,237,0.1);
+    }
+    input[readonly] {
+      opacity: 0.45; cursor: not-allowed;
+    }
+    select option { background: #0f0c29; color: #fff; }
+
+    /* Validation hint */
+    .hint {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
+    .err {
+      font-size: 0.7rem;
+      color: #fca5a5;
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* Subjects multi-select checkboxes */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .sub-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color .18s, background .18s;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.75);
+      user-select: none;
+    }
+    .sub-check:hover { border-color: rgba(167,139,250,0.5); background: rgba(124,58,237,0.1); }
+    .sub-check input[type="checkbox"] {
+      width: 15px; height: 15px; padding: 0;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px; flex-shrink: 0; cursor: pointer;
+      accent-color: #7c3aed;
+    }
+    .sub-check.checked {
+      border-color: rgba(167,139,250,0.7);
+      background: rgba(124,58,237,0.18);
+      color: #e0d7ff;
+    }
+
+    /* Hidden subjects input */
+    #subjectsInput { display: none; }
+
+    /* Card footer */
+    .card-footer {
+      padding: 20px 32px 28px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex; gap: 12px;
+    }
+    .btn-cancel {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.75);
+      padding: 12px 20px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+      transition: background .2s;
+    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-save {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff; padding: 13px 24px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 700; border: none; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(124,58,237,0.4);
+      transition: transform .2s, box-shadow .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-save:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(124,58,237,0.6); }
+  </style>
+</head>
+<body>
+
+  <a href="/profile/" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Back to Profile
+  </a>
+
+  <div class="edit-card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="icon"><i class="fas fa-pen"></i></div>
+      <div>
+        <h2>Edit Profile</h2>
+        <p>Update your personal and academic details</p>
+      </div>
+    </div>
+
+    <form method="POST" id="editForm" onsubmit="prepareSubjects()">
+      {% csrf_token %}
+
+      <!-- Hidden field that will carry the comma-separated subjects string -->
+      <input type="hidden" name="subjects" id="subjectsInput">
+
+      <!-- ── Personal Information ── -->
+      <div class="form-body">
+        <div class="section-label">Personal Information</div>
+
+        <div class="field-row">
+          <div class="field-icon fi-purple"><i class="fas fa-user"></i></div>
+          <div class="field-body">
+            <label for="name">Full Name <span class="required-star">*</span></label>
+            <input type="text" id="name" name="name" value="{{ user.name }}"
+                   required pattern="^[a-zA-Z\s]+$"
+                   title="Only letters and spaces allowed.">
+            <div class="err" id="nameErr">Please enter a valid name (letters and spaces only).</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-icon fi-blue"><i class="fas fa-envelope"></i></div>
+          <div class="field-body">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" readonly>
+            <div class="hint">Email cannot be changed.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-icon fi-cyan"><i class="fas fa-phone-alt"></i></div>
+          <div class="field-body">
+            <label for="contact">Contact Number <span class="required-star">*</span></label>
+            <input type="tel" id="contact" name="contact" value="{{ user.contact }}"
+                   required pattern="^[0-9]{10}$"
+                   title="Enter a valid 10-digit number.">
+            <div class="err" id="contactErr">Please enter a valid 10-digit number.</div>
+          </div>
+        </div>
+
+        <!-- ── Academic Information ── -->
+        <div class="section-label" style="margin-top:8px;">Academic Information</div>
+
+        <div class="field-row">
+          <div class="field-icon fi-green"><i class="fas fa-layer-group"></i></div>
+          <div class="field-body">
+            <label for="semester">Semester <span class="required-star">*</span></label>
+            <select id="semester" name="semester" required>
+              {% for i in "12345678" %}
+              <option value="{{ i }}" {% if user.semester == i %}selected{% endif %}>Semester {{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-icon fi-amber"><i class="fas fa-university"></i></div>
+          <div class="field-body">
+            <label for="university">University <span class="required-star">*</span></label>
+            <select id="university" name="university" required>
+              {% for uni in universities %}
+              <option value="{{ uni }}" {% if user.university == uni %}selected{% endif %}>{{ uni }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-icon fi-rose"><i class="fas fa-book-open"></i></div>
+          <div class="field-body">
+            <label for="course">Course <span class="required-star">*</span></label>
+            <select id="course" name="course" required>
+              <option value="" disabled {% if not user.course %}selected{% endif %}>Select your course</option>
+              {% for c in courses %}
+              <option value="{{ c }}" {% if user.course == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- ── Subjects ── -->
+        <div class="section-label" style="margin-top:8px;">
+          Subjects <span class="optional-tag">(select all that apply)</span>
+        </div>
+
+        <div class="field-row" style="border-bottom:none;">
+          <div class="field-icon fi-indigo" style="margin-top:4px;"><i class="fas fa-layer-group"></i></div>
+          <div class="field-body">
+            <div class="subjects-grid" id="subjectsGrid">
+              {% for s in subject_choices %}
+              {% with checked=user.subjects %}
+              <label class="sub-check {% if s in checked %}checked{% endif %}"
+                     id="label-{{ forloop.counter }}">
+                <input type="checkbox"
+                       value="{{ s }}"
+                       {% if s in checked %}checked{% endif %}
+                       onchange="toggleCheck(this)">
+                {{ s }}
+              </label>
+              {% endwith %}
+              {% endfor %}
+            </div>
+            <div class="hint" style="margin-top:10px;">At least one subject is required.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <a href="/profile/" class="btn-cancel">
+          <i class="fas fa-times"></i> Cancel
+        </a>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-check"></i> Save Changes
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    // Toggle checked styling on label
+    function toggleCheck(checkbox) {
+      const label = checkbox.closest('.sub-check');
+      label.classList.toggle('checked', checkbox.checked);
+    }
+
+    // Before submit: collect checked subjects into the hidden input as comma-separated
+    function prepareSubjects() {
+      const checked = [...document.querySelectorAll('#subjectsGrid input[type="checkbox"]:checked')]
+                        .map(cb => cb.value);
+      document.getElementById('subjectsInput').value = checked.join(',');
+    }
+
+    // Inline validation feedback
+    document.getElementById('name').addEventListener('blur', function() {
+      const err = document.getElementById('nameErr');
+      err.style.display = (/^[a-zA-Z\s]+$/.test(this.value.trim()) && this.value.trim()) ? 'none' : 'block';
+    });
+    document.getElementById('contact').addEventListener('blur', function() {
+      const err = document.getElementById('contactErr');
+      err.style.display = /^[0-9]{10}$/.test(this.value.trim()) ? 'none' : 'block';
+    });
+  </script>
+
+</body>
+</html>

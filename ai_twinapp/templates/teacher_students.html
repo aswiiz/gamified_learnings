@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>My Students – {{ teacher.name }}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(
+                135deg,
+                #0f0c29,
+                #302b63,
+                #24243e
+            );
+            color: #fff;
+            padding: 30px 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .top-bar .meta {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .subject-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .subject-tag {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(0, 216, 255, 0.15);
+            border: 1px solid #00d8ff;
+            color: #00d8ff;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ── Subject filter bar ─────────────────────────────────────────────── */
+        .subject-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .subj-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 216, 255, 0.4);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(0, 216, 255, 0.08);
+            color: #00d8ff;
+            transition: all 0.2s;
+        }
+
+        .subj-btn.active {
+            background: #00d8ff;
+            color: #04091e;
+            border-color: #00d8ff;
+            box-shadow: 0 0 12px rgba(0, 216, 255, 0.4);
+        }
+
+        .subj-btn:hover:not(.active) {
+            background: rgba(0, 216, 255, 0.2);
+        }
+
+        /* ==============================
+           TABS
+        ============================== */
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 9px 22px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ccc;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #00d8ff;
+            color: #04091e;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+        }
+
+        /* ── Count badge on tab button ──────────────────────────────────────── */
+        .tab-count {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 1px 7px;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+        .tab-btn.active .tab-count {
+            background: rgba(4,9,30,0.25);
+        }
+
+        /* ==============================
+           TABLE
+        ============================== */
+
+        .table-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: rgba(0, 216, 255, 0.15);
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #00d8ff;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            transition: background 0.2s;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        /* ==============================
+           STATUS BADGES
+        ============================== */
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .badge-approve {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+
+        .badge-reject {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        /* ==============================
+           ACTION BUTTONS
+        ============================== */
+
+        .btn-approve,
+        .btn-reject {
+            padding: 7px 16px;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 6px;
+            margin-bottom: 5px;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-approve:hover,
+        .btn-reject:hover {
+            opacity: 0.85;
+        }
+
+        /* ==============================
+           EMPTY
+        ============================== */
+
+        .empty-msg {
+            text-align: center;
+            padding: 50px 20px;
+            color: #aaa;
+            font-size: 15px;
+        }
+
+        .empty-msg i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+            color: #555;
+        }
+
+        /* hidden rows */
+        tr.hidden-row { display: none; }
+
+        /* ==============================
+           MOBILE
+        ============================== */
+
+        @media (max-width: 700px) {
+            body { padding: 20px 10px; }
+            .top-bar h1 { font-size: 20px; }
+            .top-bar { align-items: flex-start; }
+            .back-btn { padding: 8px 14px; }
+            .tab-btn { padding: 8px 15px; font-size: 12px; }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div>
+        <h1>
+            <i class="fas fa-users" style="color:#00d8ff;margin-right:10px;"></i>
+            My Students
+        </h1>
+        <div class="meta">
+            Course: <strong>{{ teacher.course }}</strong>
+             | 
+            University: <strong>{{ teacher.university }}</strong>
+        </div>
+    </div>
+    <a href="/teacherhome/" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<!-- ── SUBJECT FILTER BAR ──────────────────────────────────────────────────── -->
+{% if teacher_subjects %}
+<div class="subject-filter">
+    <button class="subj-btn active" onclick="filterSubject('__all__', this)">
+        <i class="fas fa-list" style="margin-right:5px;"></i>All Subjects
+        ({{ enrollments|length }})
+    </button>
+    {% for subj in teacher_subjects %}
+    <button class="subj-btn" onclick="filterSubject('{{ subj|escapejs }}', this)">
+        <i class="fas fa-book" style="margin-right:5px;"></i>{{ subj }}
+        <span id="subj-cnt-{{ forloop.counter }}">0</span>
+    </button>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── STATUS TABS ─────────────────────────────────────────────────────────── -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="filterStatus('all', this)">
+        All <span class="tab-count" id="cnt-all">{{ enrollments|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="filterStatus('PENDING', this)">
+        Pending <span class="tab-count" id="cnt-pending">0</span>
+    </button>
+    <button class="tab-btn" onclick="filterStatus('APPROVE', this)">
+        Approved <span class="tab-count" id="cnt-approve">0</span>
+    </button>
+    <button class="tab-btn" onclick="filterStatus('REJECT', this)">
+        Rejected <span class="tab-count" id="cnt-reject">0</span>
+    </button>
+</div>
+
+<!-- ── STUDENTS TABLE ──────────────────────────────────────────────────────── -->
+{% if enrollments %}
+<div class="table-wrap">
+    <table id="studentsTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in enrollments %}
+            <tr data-subject="{{ e.student.subjects|default:'' }}"
+                data-status="{{ e.status }}">
+                <td class="row-num"></td>
+                <td>{{ e.student.name }}</td>
+                <td>{{ e.student.email }}</td>
+                <td>{{ e.student.course }}</td>
+                <td>Sem {{ e.student.semester }}</td>
+                <td>
+                    <span class="subject-tag">
+                        <i class="fas fa-book" style="margin-right:4px;font-size:10px;"></i>
+                        {{ e.student.subjects }}
+                    </span>
+                </td>
+                <td>
+                    {% if e.status == 'PENDING' %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% elif e.status == 'APPROVE' %}
+                        <span class="badge badge-approve">Approved</span>
+                    {% elif e.status == 'REJECT' %}
+                        <span class="badge badge-reject">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if e.status != 'APPROVE' %}
+                        <a href="/approve_student/{{ e.id }}/" class="btn-approve">
+                            <i class="fas fa-check"></i> Approve
+                        </a>
+                    {% endif %}
+                    {% if e.status != 'REJECT' %}
+                        <a href="/reject_student/{{ e.id }}/" class="btn-reject">
+                            <i class="fas fa-times"></i> Reject
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div id="emptyMsg" class="empty-msg" style="display:none;">
+    <i class="fas fa-user-slash"></i>
+    No students match the selected filter.
+</div>
+{% else %}
+<div class="empty-msg">
+    <i class="fas fa-user-slash"></i>
+    No students have selected your subjects yet.
+</div>
+{% endif %}
+
+<script>
+    var currentSubject = '__all__';
+    var currentStatus  = 'all';
+
+    function applyFilters() {
+        var rows = document.querySelectorAll('#studentsTable tbody tr');
+        var counts = { all: 0, PENDING: 0, APPROVE: 0, REJECT: 0 };
+        var visibleNum = 0;
+
+        rows.forEach(function(row) {
+            var rowSubj   = row.getAttribute('data-subject') || '';
+            var rowStatus = row.getAttribute('data-status')  || '';
+
+            var subjMatch   = currentSubject === '__all__' ||
+                              rowSubj.trim().toLowerCase() === currentSubject.trim().toLowerCase();
+            var statusMatch = currentStatus === 'all' || rowStatus === currentStatus;
+
+            if (subjMatch && statusMatch) {
+                row.classList.remove('hidden-row');
+                row.style.display = '';
+                visibleNum++;
+                row.querySelector('.row-num').textContent = visibleNum;
+                counts.all++;
+                if (counts[rowStatus] !== undefined) counts[rowStatus]++;
+            } else {
+                row.classList.add('hidden-row');
+                row.style.display = 'none';
+            }
+        });
+
+        // Update tab counts
+        document.getElementById('cnt-all').textContent     = counts.all;
+        document.getElementById('cnt-pending').textContent = counts.PENDING;
+        document.getElementById('cnt-approve').textContent = counts.APPROVE;
+        document.getElementById('cnt-reject').textContent  = counts.REJECT;
+
+        // Show empty message if nothing visible
+        var emptyMsg = document.getElementById('emptyMsg');
+        var tableWrap = document.querySelector('.table-wrap');
+        if (emptyMsg) {
+            if (visibleNum === 0 && tableWrap) {
+                tableWrap.style.display = 'none';
+                emptyMsg.style.display  = 'block';
+            } else if (tableWrap) {
+                tableWrap.style.display = '';
+                emptyMsg.style.display  = 'none';
+            }
+        }
+    }
+
+    function filterSubject(subj, btn) {
+        currentSubject = subj;
+        document.querySelectorAll('.subj-btn').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        // Reset status to "all" when switching subject
+        currentStatus = 'all';
+        document.querySelectorAll('.tab-btn').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        applyFilters();
+    }
+
+    function filterStatus(status, btn) {
+        currentStatus = status;
+        document.querySelectorAll('.tab-btn').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    // Init row numbers and counts on page load
+    applyFilters();
+
+    // Compute per-subject counts for subject filter buttons
+    (function() {
+        var rows = document.querySelectorAll('#studentsTable tbody tr');
+        var subjBtns = document.querySelectorAll('.subj-btn');
+        // subjBtns[0] is "All" — skip it
+        subjBtns.forEach(function(btn, idx) {
+            if (idx === 0) return;
+            var subjName = btn.getAttribute('onclick').match(/filterSubject\('([^']+)'/);
+            if (!subjName) return;
+            var name = subjName[1];
+            var count = 0;
+            rows.forEach(function(row) {
+                if (row.getAttribute('data-subject').trim().toLowerCase() === name.trim().toLowerCase()) count++;
+            });
+            var span = btn.querySelector('span');
+            if (span) span.textContent = '(' + count + ')';
+        });
+    })();
+</script>
+
+</body>
+</html>

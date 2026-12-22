@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generated Questions – {{ upload.subject }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{min-height:100vh;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;display:flex;flex-direction:column;}
+
+    /* top bar */
+    .topbar{background:rgba(255,255,255,0.07);border-bottom:1px solid rgba(255,255,255,0.12);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:200;backdrop-filter:blur(10px);}
+    .topbar .title{font-size:1rem;font-weight:700;}
+    .topbar .meta{font-size:0.78rem;color:#a5b4fc;}
+    .back-btn{padding:7px 18px;border-radius:20px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:13px;transition:0.3s;}
+    .back-btn:hover{background:rgba(255,255,255,0.25);}
+    .total-badge{background:rgba(99,102,241,0.25);border:1px solid #818cf8;border-radius:20px;padding:5px 14px;font-size:0.78rem;color:#a5b4fc;}
+
+    /* layout */
+    .layout{display:flex;flex:1;min-height:0;height:calc(100vh - 58px);}
+
+    /* sidebar */
+    .sidebar{width:290px;min-width:220px;max-width:320px;background:rgba(255,255,255,0.05);border-right:1px solid rgba(255,255,255,0.1);overflow-y:auto;padding:16px 0;flex-shrink:0;}
+    .sidebar-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6366f1;padding:0 18px 10px;}
+
+    .mod-header{display:flex;align-items:center;gap:8px;padding:10px 18px;cursor:pointer;transition:background 0.2s;user-select:none;}
+    .mod-header:hover{background:rgba(255,255,255,0.07);}
+    .mod-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:#fff;flex-shrink:0;}
+    .mod-label{flex:1;min-width:0;}
+    .mod-label .mn{font-size:0.78rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .mod-label .ms{font-size:0.68rem;color:#a5b4fc;margin-top:1px;}
+    .mod-arrow{font-size:0.65rem;color:#a5b4fc;transition:transform 0.25s;flex-shrink:0;}
+    .mod-arrow.open{transform:rotate(90deg);}
+
+    .unit-list{display:none;}
+    .unit-list.open{display:block;}
+    .unit-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 18px 8px 52px;background:none;border:none;border-left:3px solid transparent;color:rgba(255,255,255,0.65);font-size:0.78rem;cursor:pointer;text-align:left;transition:all 0.2s;}
+    .unit-btn:hover{color:#fff;background:rgba(255,255,255,0.06);}
+    .unit-btn.active{color:#22d3ee;background:rgba(34,211,238,0.08);border-left-color:#22d3ee;font-weight:600;}
+    .unit-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+    .unit-name-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .unit-count{margin-left:auto;background:rgba(255,255,255,0.1);border-radius:10px;padding:1px 8px;font-size:0.68rem;color:#a5b4fc;flex-shrink:0;}
+
+    /* main */
+    .main{flex:1;overflow-y:auto;padding:24px;}
+
+    /* placeholder */
+    .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:300px;color:rgba(255,255,255,0.3);}
+    .placeholder .big{font-size:3rem;margin-bottom:12px;}
+    .placeholder p{font-size:0.9rem;}
+
+    /* unit panel */
+    .unit-panel{display:none;}
+    .unit-panel.active{display:block;}
+
+    .unit-header{margin-bottom:20px;}
+    .unit-header h2{font-size:1.15rem;font-weight:700;}
+    .unit-header .breadcrumb{font-size:0.78rem;color:#a5b4fc;margin-top:4px;}
+
+    /* q-type tabs */
+    .type-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+    .type-tab{padding:7px 18px;border-radius:999px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:0.2s;position:relative;}
+    .type-tab:hover{background:rgba(255,255,255,0.18);}
+    .type-tab.active{background:linear-gradient(135deg,#6366f1,#22d3ee);box-shadow:0 4px 14px rgba(99,102,241,0.4);}
+    .type-tab .cnt{position:absolute;top:-5px;right:-5px;background:#f472b6;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;}
+
+    .qtype-section{display:none;}
+    .qtype-section.active{display:block;}
+
+    /* question card */
+    .q-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px 22px;margin-bottom:14px;transition:border-color 0.2s;}
+    .q-card:hover{border-color:rgba(99,102,241,0.4);}
+    .q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+    .q-num{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+    .q-num.mcq{color:#818cf8;}.q-num.short{color:#34d399;}.q-num.debug{color:#f87171;}.q-num.rearrange{color:#38bdf8;}
+    .blooms-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;}
+    .bl-remember{background:rgba(148,163,184,0.2);border:1px solid #94a3b8;color:#cbd5e1;}
+    .bl-understand{background:rgba(99,102,241,0.2);border:1px solid #818cf8;color:#a5b4fc;}
+    .bl-apply{background:rgba(34,197,94,0.2);border:1px solid #4ade80;color:#86efac;}
+    .bl-analyze{background:rgba(251,191,36,0.2);border:1px solid #fbbf24;color:#fde68a;}
+    .bl-evaluate{background:rgba(249,115,22,0.2);border:1px solid #fb923c;color:#fed7aa;}
+    .bl-create{background:rgba(236,72,153,0.2);border:1px solid #f472b6;color:#fbcfe8;}
+    .diff-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.65rem;font-weight:700;text-transform:uppercase;}
+    .diff-beginner{background:rgba(74,222,128,0.15);border:1px solid #4ade80;color:#4ade80;}
+    .diff-intermediate{background:rgba(250,204,21,0.15);border:1px solid #facc15;color:#facc15;}
+    .diff-advanced{background:rgba(248,113,113,0.15);border:1px solid #f87171;color:#f87171;}
+    .q-text{font-size:0.95rem;font-weight:600;line-height:1.65;margin-bottom:10px;}
+    .q-text pre,.answer-block pre,.blank-block pre,.rearrange-ans pre{background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 14px;font-family:'Courier New',monospace;font-size:12px;color:#f0abfc;white-space:pre-wrap;overflow-x:auto;margin:6px 0;}
+    .q-text code,.answer-block code,.blank-block code{background:rgba(0,0,0,0.3);border-radius:4px;padding:1px 6px;font-family:'Courier New',monospace;font-size:0.87em;color:#f0abfc;}
+    .options{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+    .options li{padding:8px 13px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.09);font-size:0.88rem;}
+    .options li.correct{background:rgba(34,197,94,0.18);border-color:#22c55e;color:#86efac;font-weight:600;}
+    .answer-block{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:12px 16px;font-size:0.88rem;color:#d1fae5;line-height:1.6;margin-top:6px;}
+    .answer-block strong{color:#86efac;display:block;margin-bottom:3px;font-size:0.7rem;text-transform:uppercase;}
+    .code-block{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:12px 16px;font-family:'Courier New',monospace;font-size:12px;color:#f0abfc;white-space:pre-wrap;margin-bottom:10px;overflow-x:auto;}
+    .rearrange-items{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;}
+    .rearrange-item{background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);border-radius:7px;padding:5px 12px;font-size:0.83rem;color:#bae6fd;}
+    .rearrange-ans{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:11px 15px;font-size:0.85rem;color:#d1fae5;line-height:1.6;margin-top:6px;}
+    .rearrange-ans strong{color:#86efac;display:block;margin-bottom:3px;font-size:0.7rem;text-transform:uppercase;}
+    .explanation{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.28);border-radius:8px;padding:9px 13px;font-size:0.83rem;color:#fde68a;margin-top:6px;}
+    .explanation strong{color:#fbbf24;}
+    .empty-msg{text-align:center;color:#a5b4fc;padding:28px 0;font-size:0.9rem;}
+
+    @media(max-width:700px){
+      .layout{flex-direction:column;height:auto;}
+      .sidebar{width:100%;max-width:100%;border-right:none;border-bottom:1px solid rgba(255,255,255,0.1);max-height:260px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div>
+    <div class="title">✅ Questions Generated</div>
+    <div class="meta">{{ upload.subject }} &nbsp;·&nbsp; Semester {{ upload.semester }} &nbsp;·&nbsp; {{ upload.uploaded_at|date:"d M Y, H:i" }}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span class="total-badge">{{ total_qs }} Questions</span>
+    <a href="/teacher_upload/" class="back-btn">← Upload Another</a>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+    <div class="sidebar-title">Modules &amp; Units</div>
+
+    {% for mod in modules_list %}
+    <div>
+      <div class="mod-header" onclick="toggleMod({{ forloop.counter }})">
+        <div class="mod-icon">M{{ mod.module_number }}</div>
+        <div class="mod-label">
+          <div class="mn" title="{{ mod.module_name }}">{{ mod.module_name }}</div>
+          <div class="ms">{{ mod.units|length }} unit{{ mod.units|length|pluralize }} · {{ mod.total }} Qs</div>
+        </div>
+        <span class="mod-arrow" id="marrow-{{ forloop.counter }}">▶</span>
+      </div>
+
+      <div class="unit-list" id="mlist-{{ forloop.counter }}">
+        {% for unit in mod.units %}
+        <button class="unit-btn"
+                id="ubtn-{{ unit.unit_id }}"
+                onclick="showUnit({{ unit.unit_id }})"
+                title="{{ unit.unit_name }}">
+          <span class="unit-dot"></span>
+          <span class="unit-name-text">{{ unit.unit_name }}</span>
+          <span class="unit-count">{{ unit.total }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+
+    <div class="placeholder" id="placeholder">
+      <div class="big">📂</div>
+      <p>Select a unit from the sidebar to view questions</p>
+    </div>
+
+    {% for mod in modules_list %}
+      {% for unit in mod.units %}
+      <div class="unit-panel" id="upanel-{{ unit.unit_id }}">
+
+        <div class="unit-header">
+          <div class="breadcrumb">Module {{ mod.module_number }}: {{ mod.module_name }}</div>
+          <h2>{{ unit.unit_name }}</h2>
+        </div>
+
+        <!-- Question-type tabs — IDs use unit_id which is a clean integer -->
+        <div class="type-tabs">
+          <button class="type-tab active" id="ttab-{{ unit.unit_id }}-mcq"
+                  onclick="showType({{ unit.unit_id }},'mcq')">
+            MCQ <span class="cnt">{{ unit.types.mcq|length }}</span>
+          </button>
+          <button class="type-tab" id="ttab-{{ unit.unit_id }}-short"
+                  onclick="showType({{ unit.unit_id }},'short')">
+            Short Ans <span class="cnt">{{ unit.types.short|length }}</span>
+          </button>
+          <button class="type-tab" id="ttab-{{ unit.unit_id }}-debug"
+                  onclick="showType({{ unit.unit_id }},'debug')">
+            Debugging <span class="cnt">{{ unit.types.debug|length }}</span>
+          </button>
+          <button class="type-tab" id="ttab-{{ unit.unit_id }}-rearrange"
+                  onclick="showType({{ unit.unit_id }},'rearrange')">
+            Rearrange <span class="cnt">{{ unit.types.rearrange|length }}</span>
+          </button>
+        </div>
+
+        <!-- MCQ section -->
+        <div class="qtype-section active" id="tsec-{{ unit.unit_id }}-mcq">
+          {% for q in unit.types.mcq %}
+          <div class="q-card">
+            <div class="q-meta">
+              <span class="q-num mcq">MCQ · Q{{ forloop.counter }}</span>
+              <span class="blooms-badge bl-{{ q.blooms_level }}">{{ q.get_blooms_level_display }}</span>
+              <span class="diff-badge diff-{{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+            </div>
+            <div class="q-text">{{ q.question }}</div>
+            <ul class="options">
+              <li {% if q.correct_answer == 'A' %}class="correct"{% endif %}>{{ q.option_a }}</li>
+              <li {% if q.correct_answer == 'B' %}class="correct"{% endif %}>{{ q.option_b }}</li>
+              <li {% if q.correct_answer == 'C' %}class="correct"{% endif %}>{{ q.option_c }}</li>
+              <li {% if q.correct_answer == 'D' %}class="correct"{% endif %}>{{ q.option_d }}</li>
+            </ul>
+            {% if q.explanation %}<div class="explanation"><strong>Explanation:</strong> {{ q.explanation }}</div>{% endif %}
+          </div>
+          {% empty %}<p class="empty-msg">No MCQ questions for this unit.</p>{% endfor %}
+        </div>
+
+        <!-- Short Answer section -->
+        <div class="qtype-section" id="tsec-{{ unit.unit_id }}-short">
+          {% for q in unit.types.short %}
+          <div class="q-card">
+            <div class="q-meta">
+              <span class="q-num short">Short Ans · Q{{ forloop.counter }}</span>
+              <span class="blooms-badge bl-{{ q.blooms_level }}">{{ q.get_blooms_level_display }}</span>
+              <span class="diff-badge diff-{{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+            </div>
+            <div class="q-text">{{ q.question }}</div>
+            {% if q.answer_text %}<div class="answer-block"><strong>Answer</strong>{{ q.answer_text }}</div>{% endif %}
+          </div>
+          {% empty %}<p class="empty-msg">No short answer questions for this unit.</p>{% endfor %}
+        </div>
+
+        <!-- Debugging section -->
+        <div class="qtype-section" id="tsec-{{ unit.unit_id }}-debug">
+          {% for q in unit.types.debug %}
+          <div class="q-card">
+            <div class="q-meta">
+              <span class="q-num debug">Debugging · Q{{ forloop.counter }}</span>
+              <span class="blooms-badge bl-{{ q.blooms_level }}">{{ q.get_blooms_level_display }}</span>
+              <span class="diff-badge diff-{{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+            </div>
+            <div class="q-text">{{ q.question }}</div>
+            {% if q.buggy_code %}<div class="code-block">{{ q.buggy_code }}</div>{% endif %}
+            {% if q.option_a %}
+            <ul class="options">
+              <li {% if q.correct_answer == 'A' %}class="correct"{% endif %}>{{ q.option_a }}</li>
+              <li {% if q.correct_answer == 'B' %}class="correct"{% endif %}>{{ q.option_b }}</li>
+              <li {% if q.correct_answer == 'C' %}class="correct"{% endif %}>{{ q.option_c }}</li>
+              <li {% if q.correct_answer == 'D' %}class="correct"{% endif %}>{{ q.option_d }}</li>
+            </ul>
+            {% endif %}
+            {% if q.explanation %}<div class="explanation"><strong>Explanation:</strong> {{ q.explanation }}</div>{% endif %}
+          </div>
+          {% empty %}<p class="empty-msg">No debugging questions for this unit.</p>{% endfor %}
+        </div>
+
+        <!-- Rearranging section -->
+        <div class="qtype-section" id="tsec-{{ unit.unit_id }}-rearrange">
+          {% for q in unit.types.rearrange %}
+          <div class="q-card">
+            <div class="q-meta">
+              <span class="q-num rearrange">Rearrange · Q{{ forloop.counter }}</span>
+              <span class="blooms-badge bl-{{ q.blooms_level }}">{{ q.get_blooms_level_display }}</span>
+              <span class="diff-badge diff-{{ q.difficulty }}">{{ q.get_difficulty_display }}</span>
+            </div>
+            <div class="q-text">{{ q.question }}</div>
+            {% if q.rearrange_items %}
+            <p style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">Scrambled items:</p>
+            <div class="rearrange-items" id="ri{{ q.id }}"></div>
+            <script>
+            (function(){
+              try{
+                var it=JSON.parse('{{ q.rearrange_items|escapejs }}');
+                var c=document.getElementById('ri{{ q.id }}');
+                it.forEach(function(x){var s=document.createElement('span');s.className='rearrange-item';s.textContent=x;c.appendChild(s);});
+              }catch(e){}
+            })();
+            </script>
+            {% endif %}
+            {% if q.answer_text %}
+            <div class="rearrange-ans">
+              <strong>Correct Order</strong>
+              <span id="ro{{ q.id }}"></span>
+            </div>
+            <script>
+            (function(){
+              try{
+                var o=JSON.parse('{{ q.answer_text|escapejs }}');
+                document.getElementById('ro{{ q.id }}').textContent=Array.isArray(o)?o.join(' → '):'{{ q.answer_text|escapejs }}';
+              }catch(e){
+                document.getElementById('ro{{ q.id }}').textContent='{{ q.answer_text|escapejs }}';
+              }
+            })();
+            </script>
+            {% endif %}
+          </div>
+          {% empty %}<p class="empty-msg">No rearranging questions for this unit.</p>{% endfor %}
+        </div>
+
+      </div><!-- end unit-panel -->
+      {% endfor %}
+    {% endfor %}
+
+  </div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+// ── Module accordion ──────────────────────────────────────────────────────────
+function toggleMod(n) {
+  var list  = document.getElementById('mlist-' + n);
+  var arrow = document.getElementById('marrow-' + n);
+  var isOpen = list.classList.toggle('open');
+  arrow.classList.toggle('open', isOpen);
+}
+
+// ── Unit selection — uses clean integer unit_id ───────────────────────────────
+function showUnit(uid) {
+  // Hide placeholder
+  document.getElementById('placeholder').style.display = 'none';
+
+  // Deactivate all panels and buttons
+  document.querySelectorAll('.unit-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.unit-btn').forEach(function(b){ b.classList.remove('active'); });
+
+  // Activate the correct panel and button using the stable integer ID
+  var panel = document.getElementById('upanel-' + uid);
+  var btn   = document.getElementById('ubtn-'   + uid);
+  if (panel) panel.classList.add('active');
+  if (btn)   btn.classList.add('active');
+
+  // Reset to MCQ tab for this unit
+  showType(uid, 'mcq');
+}
+
+// ── Question-type tab switching ───────────────────────────────────────────────
+function showType(uid, type) {
+  var types = ['mcq','short','debug','rearrange'];
+  types.forEach(function(t) {
+    var sec = document.getElementById('tsec-' + uid + '-' + t);
+    var tab = document.getElementById('ttab-' + uid + '-' + t);
+    if (sec) sec.classList.toggle('active', t === type);
+    if (tab) tab.classList.toggle('active', t === type);
+  });
+}
+
+// ── Render markdown-style code blocks in question text / answers ──────────────
+function renderCode() {
+  document.querySelectorAll('.q-text,.answer-block,.rearrange-ans').forEach(function(el) {
+    // Remove literal \n characters from AI-generated text
+    el.innerHTML = el.innerHTML.replace(/\\n/g, ' ').replace(/\n/g, ' ');
+    el.innerHTML = el.innerHTML.replace(/```([^`]*?)```/gs, function(_, c) {
+      return '<pre>' + c.trim() + '</pre>';
+    });
+    el.innerHTML = el.innerHTML.replace(/`([^`]+?)`/g, function(_, c) {
+      return '<code>' + c + '</code>';
+    });
+  });
+}
+
+// ── Strip \n from plain text fields (options, explanation) ───────────────────
+function stripNewlines() {
+  document.querySelectorAll('.options li, .explanation, .q-num').forEach(function(el) {
+    el.innerHTML = el.innerHTML.replace(/\\n/g, ' ').replace(/\n/g, ' ');
+  });
+}
+
+// ── On load: open first module and select first unit automatically ────────────
+document.addEventListener('DOMContentLoaded', function() {
+  renderCode();
+  stripNewlines();
+
+  // Open first module accordion
+  var firstMod = document.querySelector('.mod-header');
+  if (firstMod) {
+    // find the index from its onclick attribute
+    firstMod.click();
+  }
+
+  // Click first unit button after a tiny delay (so accordion is open)
+  setTimeout(function() {
+    var firstUnit = document.querySelector('.unit-btn');
+    if (firstUnit) firstUnit.click();
+  }, 80);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1063 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz – {{ subject }} | Level {{ level }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{min-height:100vh;background:linear-gradient(rgba(10,10,30,.82),rgba(10,10,30,.82)),
+      url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1470&q=80')
+      no-repeat center center fixed;background-size:cover;
+      display:flex;flex-direction:column;align-items:center;padding:40px 20px;color:#fff;}
+    .back-button{position:fixed;top:20px;left:20px;background:rgba(255,255,255,.2);color:#fff;
+      padding:10px 18px;border-radius:20px;text-decoration:none;font-size:14px;font-weight:500;
+      backdrop-filter:blur(10px);transition:background .2s;z-index:10;}
+    .back-button:hover{background:rgba(255,255,255,.4);}
+    /* pause button */
+    .pause-button{position:fixed;top:20px;right:20px;background:rgba(255,165,0,.3);color:#ffd580;
+      padding:10px 20px;border-radius:20px;border:1px solid orange;font-size:14px;font-weight:600;
+      cursor:pointer;backdrop-filter:blur(10px);transition:background .2s;z-index:10;}
+    .pause-button:hover{background:rgba(255,165,0,.5);}
+    .top-bar{width:100%;max-width:780px;display:flex;justify-content:space-between;
+      align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+    .top-bar .meta{font-size:13px;color:#aac4e8;}
+    .top-bar .meta span{font-weight:600;color:#fff;}
+    .progress-wrap{width:100%;max-width:780px;margin-bottom:28px;}
+    .progress-label{font-size:12px;color:#aac4e8;margin-bottom:6px;}
+    .progress-bar{height:8px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,#2575fc,#6a11cb);
+      border-radius:10px;transition:width .4s ease;}
+    .timer-wrap{width:100%;max-width:780px;display:flex;justify-content:flex-end;margin-bottom:10px;}
+    .timer-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:8px 16px;
+      font-size:14px;font-weight:600;backdrop-filter:blur(8px);transition:background .3s;}
+    .timer-box.warning{background:rgba(255,160,0,.3);border-color:#ffa500;}
+    .timer-box.danger{background:rgba(255,60,60,.4);border-color:#ff4444;animation:pulse .7s infinite;}
+    .timer-box.paused-state{background:rgba(255,165,0,.25);border-color:orange;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+    .question-card{width:100%;max-width:780px;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:32px 36px;margin-bottom:24px;}
+    .q-number{font-size:12px;color:#aac4e8;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+    .q-text{font-size:17px;font-weight:500;line-height:1.65;white-space:pre-wrap;}
+    pre,code{background:rgba(0,0,0,.35);padding:12px 16px;border-radius:10px;font-size:13px;
+      overflow-x:auto;white-space:pre-wrap;margin-top:12px;color:#a8d8ff;display:block;}
+    .options-list{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:10px;}
+    .option-btn{width:100%;padding:14px 20px;border-radius:12px;background:rgba(255,255,255,.1);
+      border:1px solid rgba(255,255,255,.2);color:#fff;font-size:15px;text-align:left;cursor:pointer;
+      transition:background .2s,transform .15s;font-family:'Poppins',sans-serif;}
+    .option-btn:hover:not(:disabled){background:rgba(255,255,255,.22);transform:translateX(4px);}
+    .option-btn:disabled{cursor:default;}
+    .option-btn.correct{background:rgba(50,230,130,.3);border-color:#5ff5a8;}
+    .option-btn.wrong{background:rgba(255,80,80,.3);border-color:#ff7070;}
+    .option-btn.reveal{background:rgba(50,230,130,.15);border-color:#5ff5a8;}
+    textarea.ans-input,input.ans-input{width:100%;margin-top:16px;padding:14px 16px;
+      background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+      border-radius:12px;color:#fff;font-size:15px;resize:vertical;
+      font-family:'Poppins',sans-serif;outline:none;}
+    textarea.ans-input:focus,input.ans-input:focus{border-color:#2575fc;background:rgba(255,255,255,.15);}
+    .rearrange-container{margin-top:16px;}
+    .rearrange-label{font-size:12px;color:#aac4e8;margin-bottom:8px;}
+    .items-pool,.answer-slots{display:flex;flex-direction:column;gap:8px;
+      background:rgba(0,0,0,.2);border-radius:12px;padding:12px;min-height:60px;}
+    .r-item{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+      border-radius:8px;padding:10px 14px 10px 52px;font-size:13px;cursor:pointer;
+      transition:background .2s,border-color .2s,transform .15s;white-space:pre-wrap;
+      position:relative;user-select:none;}
+    .r-item:hover:not(.r-selected):not(.correct-line):not(.wrong-line){background:rgba(255,255,255,.2);transform:translateX(3px);}
+    .r-item.r-selected{border-color:transparent;}
+    .r-sel-1{background:rgba(99,102,241,.35);border-color:#818cf8;}
+    .r-sel-2{background:rgba(236,72,153,.35);border-color:#f472b6;}
+    .r-sel-3{background:rgba(234,179,8,.35);border-color:#facc15;}
+    .r-sel-4{background:rgba(20,184,166,.35);border-color:#2dd4bf;}
+    .r-sel-5{background:rgba(249,115,22,.35);border-color:#fb923c;}
+    .r-sel-6{background:rgba(168,85,247,.35);border-color:#c084fc;}
+    .r-sel-7{background:rgba(34,197,94,.35);border-color:#4ade80;}
+    .r-sel-8{background:rgba(239,68,68,.35);border-color:#f87171;}
+    .r-item.correct-line{background:rgba(50,230,130,.3);border-color:#5ff5a8;cursor:default;}
+    .r-item.wrong-line{background:rgba(255,80,80,.3);border-color:#ff7070;cursor:default;}
+    .r-order-badge{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+      width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;
+      display:flex;align-items:center;justify-content:center;pointer-events:none;}
+    .r-sel-1 .r-order-badge{background:#818cf8;} .r-sel-2 .r-order-badge{background:#f472b6;}
+    .r-sel-3 .r-order-badge{background:#facc15;color:#1a1a1a;} .r-sel-4 .r-order-badge{background:#2dd4bf;color:#1a1a1a;}
+    .r-sel-5 .r-order-badge{background:#fb923c;} .r-sel-6 .r-order-badge{background:#c084fc;}
+    .r-sel-7 .r-order-badge{background:#4ade80;color:#1a1a1a;} .r-sel-8 .r-order-badge{background:#f87171;}
+    .r-item:not(.r-selected) .r-order-badge{background:rgba(255,255,255,.15);color:#aac4e8;}
+    .result-box{width:100%;max-width:780px;border-radius:16px;padding:20px 24px;margin-bottom:20px;display:none;}
+    .result-box.correct-box{background:rgba(50,230,130,.18);border:1px solid rgba(50,230,130,.5);}
+    .result-box.wrong-box{background:rgba(255,80,80,.18);border:1px solid rgba(255,80,80,.5);}
+    .result-box.partial-box{background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.45);}
+    .result-box h3{font-size:16px;margin-bottom:6px;}
+    .result-box p{font-size:14px;color:#e0e8ff;line-height:1.6;white-space:pre-wrap;}
+    /* Structured AI feedback card */
+    .fb-section{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6;}
+    .fb-section.fb-green{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#86efac;}
+    .fb-section.fb-yellow{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.3);color:#fde68a;}
+    .fb-section.fb-red{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;}
+    .fb-section.fb-blue{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#bae6fd;}
+    .fb-section.fb-purple{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);color:#ddd6fe;}
+    .fb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;opacity:.7;}
+    .sim-bar-wrap{display:flex;align-items:center;gap:10px;margin-top:6px;}
+    .sim-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;}
+    .sim-bar-fill{height:100%;border-radius:4px;transition:width .5s;}
+    .sim-pct{font-size:12px;font-weight:700;color:#60cfff;min-width:36px;text-align:right;}
+    /* Loading spinner inside submit btn */
+    .btn-loading{opacity:.7;pointer-events:none;}
+    .btn-loading i.fa-check{display:none;}
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .btn{padding:13px 30px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;
+      border:none;font-family:'Poppins',sans-serif;transition:opacity .2s,transform .15s;}
+    .btn:hover{opacity:.9;transform:translateY(-2px);}
+    .btn-primary{background:linear-gradient(135deg,#2575fc,#6a11cb);color:#fff;}
+    .btn-next{background:linear-gradient(135deg,#18c775,#0f8a50);color:#fff;}
+    .btn-finish{background:linear-gradient(135deg,#f7971e,#e85d04);color:#fff;}
+    .btn-download{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;}
+    .btn-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;}
+    .score-card{width:100%;max-width:640px;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:44px 40px;text-align:center;display:none;}
+    .score-card .big-score{font-size:72px;font-weight:700;
+      background:linear-gradient(135deg,#2575fc,#6a11cb);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:16px 0;}
+    .score-card h2{font-size:24px;} .score-card p{font-size:14px;color:#aac4e8;margin:8px 0 24px;}
+    .score-card .medals{font-size:40px;margin-bottom:10px;}
+    .stats-row{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:16px 0 24px;}
+    .stat-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+      border-radius:14px;padding:12px 20px;text-align:center;min-width:120px;}
+    .stat-chip .sv{font-size:22px;font-weight:700;color:#60cfff;}
+    .stat-chip .sl{font-size:11px;color:#aac4e8;margin-top:2px;}
+    .timeup-banner{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+      background:rgba(255,80,80,.95);color:#fff;border-radius:18px;padding:28px 44px;
+      text-align:center;z-index:100;font-size:22px;font-weight:700;backdrop-filter:blur(10px);
+      box-shadow:0 8px 40px rgba(255,80,80,.6);}
+    /* Pause overlay */
+    .pause-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+      z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+    .pause-overlay.show{display:flex;}
+    .pause-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,165,0,.5);
+      border-radius:24px;padding:44px 50px;text-align:center;backdrop-filter:blur(16px);}
+    .pause-box h2{font-size:28px;font-weight:700;margin-bottom:8px;color:#ffd580;}
+    .pause-box p{font-size:14px;color:#aac4e8;margin-bottom:28px;}
+    .btn-resume{background:linear-gradient(135deg,#f7971e,#ffd200);color:#222;
+      font-weight:700;font-size:16px;padding:14px 40px;border-radius:12px;border:none;
+      cursor:pointer;transition:transform .2s;}
+    .btn-resume:hover{transform:translateY(-2px);}
+    .blooms-badge{display:inline-block;padding:2px 10px;border-radius:20px;
+      font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+      margin-left:10px;vertical-align:middle;}
+    .bl-remember{background:rgba(148,163,184,.2);border:1px solid #94a3b8;color:#cbd5e1;}
+    .bl-understand{background:rgba(99,102,241,.2);border:1px solid #818cf8;color:#a5b4fc;}
+    .bl-apply{background:rgba(34,197,94,.2);border:1px solid #4ade80;color:#86efac;}
+    .bl-analyze{background:rgba(251,191,36,.2);border:1px solid #fbbf24;color:#fde68a;}
+    .bl-evaluate{background:rgba(249,115,22,.2);border:1px solid #fb923c;color:#fed7aa;}
+    .bl-create{background:rgba(236,72,153,.2);border:1px solid #f472b6;color:#fbcfe8;}
+    /* XP & Feedback in score card */
+    .xp-award{display:inline-flex;align-items:center;gap:10px;
+      background:linear-gradient(135deg,rgba(250,204,21,.18),rgba(251,146,60,.18));
+      border:1px solid rgba(250,204,21,.5);border-radius:50px;
+      padding:10px 24px;margin:14px auto 0;font-size:1rem;font-weight:700;color:#fde68a;}
+    .xp-award .xp-num{font-size:1.6rem;font-weight:800;
+      background:linear-gradient(90deg,#facc15,#fb923c);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .xp-bar-wrap{width:100%;max-width:320px;margin:10px auto 0;}
+    .xp-bar-bg{height:8px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden;}
+    .xp-bar-fill{height:100%;border-radius:20px;
+      background:linear-gradient(90deg,#facc15,#fb923c);transition:width 1s ease;}
+    .xp-tier{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;letter-spacing:.05em;}
+    .feedback-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+      border-radius:16px;padding:20px 22px;margin:18px 0;text-align:left;}
+    .feedback-card .fc-title{font-size:11px;font-weight:700;text-transform:uppercase;
+      letter-spacing:.08em;color:rgba(255,255,255,.4);margin-bottom:12px;text-align:center;}
+    .fb-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;
+      background:rgba(255,255,255,.04);border-radius:10px;padding:10px 13px;}
+    .fb-row:last-child{margin-bottom:0;}
+    .fb-row .fb-icon{font-size:1.1rem;line-height:1;flex-shrink:0;margin-top:1px;}
+    .fb-row .fb-text{font-size:13px;color:#e0e8ff;line-height:1.55;}
+    .fb-row .fb-text strong{color:#fff;display:block;font-size:12px;margin-bottom:2px;}
+  </style>
+</head>
+<body>
+  <div class="timeup-banner" id="timeupBanner">⏰ Time's Up!</div>
+
+  <!-- Pause overlay -->
+  <div class="pause-overlay" id="pauseOverlay">
+    <div class="pause-box">
+      <h2>⏸ Quiz Paused</h2>
+      <p>Your progress has been saved.<br>Resume from where you left off anytime.</p>
+      <button class="btn-resume" onclick="resumeQuiz()">▶ Resume Quiz</button>
+    </div>
+  </div>
+
+  <a href="/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type={{ q_type }}"
+     class="back-button" id="backBtn">
+    <i class="fas fa-arrow-left"></i> Levels
+  </a>
+
+  <button class="pause-button" id="pauseBtn" onclick="pauseQuiz()">
+    <i class="fas fa-pause"></i> Pause
+  </button>
+
+  <div class="top-bar">
+    <div class="meta">
+      Subject: <span>{{ subject }}</span> &nbsp;|&nbsp;
+      {% if unit_name %}Unit: <span>{{ unit_name }}</span> &nbsp;|&nbsp;{% endif %}
+      Type: <span>{{ type_label }}</span> &nbsp;|&nbsp;
+      Level: <span>{{ level }}</span>
+    </div>
+    <div class="meta">Score: <span id="scoreDisplay">0</span> / <span id="totalMarksDisplay">{{ total }}</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel">Question 1 of {{ total }}</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="timer-wrap">
+    <div class="timer-box" id="timerBox">
+      <span><i class="fas fa-clock"></i></span>
+      <span id="timerDisplay">{{ q_time }}:00</span>
+    </div>
+  </div>
+
+  <div id="quizArea" style="width:100%;max-width:780px;display:flex;flex-direction:column;align-items:center;">
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Question 1 of {{ total }}</div>
+      <div class="q-text" id="qText"></div>
+      <div id="qExtra"></div>
+    </div>
+    <div class="result-box" id="resultBox">
+      <h3 id="resultTitle"></h3>
+      <div id="resultBody"></div>
+    </div>
+    <div class="btn-row" id="actionRow"></div>
+  </div>
+
+  <div class="score-card" id="scoreCard">
+    <div class="medals" id="medalEmoji">🏆</div>
+    <h2 id="scoreCardTitle">Level {{ level }} Complete!</h2>
+    <div class="big-score" id="finalScore">0/{{ total }}</div>
+    <p id="scoreMsg"></p>
+    <!-- XP earned this level -->
+    <div id="xpBlock" style="display:none;">
+      <div class="xp-award">
+        <span>⚡</span>
+        <span>+<span class="xp-num" id="xpEarned">0</span> XP</span>
+        <span style="font-size:12px;color:rgba(255,255,255,.5);">earned</span>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill" style="width:0%;"></div></div>
+        <div class="xp-tier" id="xpTierLabel"></div>
+      </div>
+    </div>
+    <!-- Personalized feedback -->
+    <div id="feedbackCard" class="feedback-card" style="display:none;">
+      <div class="fc-title">📊 Level Feedback &amp; Suggestions</div>
+      <div id="feedbackRows"></div>
+    </div>
+    <div class="stats-row" id="levelStatsRow">
+      <div class="stat-chip"><div class="sv" id="levelTimeDisplay">—</div><div class="sl">Time This Level</div></div>
+    </div>
+    <div id="levelDownloadBlock" style="display:none;margin-bottom:16px;">
+      <button class="btn btn-download" onclick="downloadLevelReport()">
+        <i class="fas fa-download"></i> Download Level {{ level }} Report
+      </button>
+    </div>
+    <div id="totalScoreBlock" style="display:none;margin-bottom:20px;">
+      <div style="font-size:13px;color:#aac4e8;margin-bottom:6px;">Total Score (All 3 Levels)</div>
+      <div class="big-score" id="totalScoreDisplay" style="font-size:48px;"></div>
+      <div class="stats-row">
+        <div class="stat-chip"><div class="sv" id="totalTimeDisplay">—</div><div class="sl">Total Exam Time</div></div>
+        <div class="stat-chip"><div class="sv" id="totalQCountDisplay">—</div><div class="sl">Total Questions</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-download" onclick="downloadReport()">
+          <i class="fas fa-download"></i> Download Full Report
+        </button>
+      </div>
+    </div>
+    <!-- Consolidated score across ALL question types (shown when every type × level is done) -->
+    <div id="allTypesScoreBlock" style="display:none;margin-bottom:20px;border-top:1px solid rgba(255,255,255,.15);padding-top:20px;">
+      <div style="font-size:13px;color:#a5b4fc;margin-bottom:6px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;">📊 Consolidated Score — All Question Types</div>
+      <div class="big-score" id="allTypesScoreDisplay" style="font-size:44px;"></div>
+      <div class="stats-row" id="allTypesBreakdownRow" style="flex-wrap:wrap;justify-content:center;"></div>
+      <!-- Total XP across all types -->
+      <div id="allTypesXpBlock" style="margin-top:14px;">
+        <div class="xp-award" style="justify-content:center;">
+          <span>⚡</span>
+          <span>Total XP: <span class="xp-num" id="allTypesTotalXp">0</span></span>
+        </div>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="allTypesXpBar" style="width:0%;"></div></div>
+          <div class="xp-tier" id="allTypesXpTier"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:8px;">
+      <button class="btn btn-finish" id="backToLevelsBtn" disabled style="opacity:.6;cursor:not-allowed;">
+        <i class="fas fa-spinner fa-spin"></i> Saving…
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS     = {{ questions_json|safe }};
+    const Q_TYPE        = "{{ q_type }}";
+    const TOTAL         = {{ total }};
+    const SUBJECT       = "{{ subject }}";
+    const LEVEL         = {{ level }};
+    const MODULE_NUMBER = "{{ module_number }}";
+    const MODULE_NAME   = "{{ module_name }}";
+    const UNIT_NAME     = "{{ unit_name }}";
+    const SAVE_URL      = "/test/save_progress/";
+    const PAUSE_URL     = "/test/pause/";
+    const DOWNLOAD_URL  = "/test/download_report/";
+    const CSRF          = "{{ csrf_token }}";
+    const Q_TIME_LIMIT  = {{ q_time }};   // 120s for short/rearrange, 60s for others
+    const PAUSE_STATE   = {{ pause_state_json|safe }};  // null or {current_idx, score, time_elapsed, answer_log}
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let currentIdx   = 0;
+    let score        = 0;
+    let answered     = false;
+    let isPaused     = false;
+    let selectedOrder = [];
+    const answerLog  = [];
+
+    let timeLeft          = Q_TIME_LIMIT;
+    let timerInterval     = null;
+    let levelTimeSec      = 0;
+    let levelTimerInterval = null;
+
+    let allLevelsData = JSON.parse(sessionStorage.getItem(`quiz_levels_${SUBJECT}_${Q_TYPE}_${UNIT_NAME}`) || '[]');
+
+    // DOM
+    const qNumber       = document.getElementById('qNumber');
+    const qText         = document.getElementById('qText');
+    const qExtra        = document.getElementById('qExtra');
+    const resultBox     = document.getElementById('resultBox');
+    const resultTitle   = document.getElementById('resultTitle');
+    const resultBody    = document.getElementById('resultBody');
+    const actionRow     = document.getElementById('actionRow');
+    const scoreDisplay  = document.getElementById('scoreDisplay');
+    const progressFill  = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+    const quizArea      = document.getElementById('quizArea');
+    const scoreCard     = document.getElementById('scoreCard');
+    const finalScore    = document.getElementById('finalScore');
+    const timerBox      = document.getElementById('timerBox');
+    const timerDisplay  = document.getElementById('timerDisplay');
+    const timeupBanner  = document.getElementById('timeupBanner');
+    const pauseOverlay  = document.getElementById('pauseOverlay');
+    const pauseBtn      = document.getElementById('pauseBtn');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return `${m}:${s.toString().padStart(2,'0')}`;
+    }
+
+    // ── Level elapsed timer ──────────────────────────────────────────────────
+    function startLevelTimer() {
+      levelTimerInterval = setInterval(() => { if (!isPaused) levelTimeSec++; }, 1000);
+    }
+    function stopLevelTimer() { clearInterval(levelTimerInterval); }
+
+    // ── Per-question countdown ───────────────────────────────────────────────
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = Q_TIME_LIMIT;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) { clearInterval(timerInterval); onTimeUp(); }
+      }, 1000);
+    }
+    function stopTimer() { clearInterval(timerInterval); }
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(timeLeft);
+      timerBox.classList.remove('warning','danger','paused-state');
+      if (isPaused)            timerBox.classList.add('paused-state');
+      else if (timeLeft <= 10) timerBox.classList.add('danger');
+      else if (timeLeft <= Math.floor(Q_TIME_LIMIT * 0.3)) timerBox.classList.add('warning');
+    }
+    function onTimeUp() {
+      if (answered) return;
+      answered = true;
+      document.querySelectorAll('.option-btn,.ans-input').forEach(el => el.disabled = true);
+      actionRow.querySelectorAll('.btn-primary').forEach(b => b.disabled = true);
+      const q = QUESTIONS[currentIdx];
+      let correctAns = '';
+      if (Q_TYPE === 'mcq' || Q_TYPE === 'debug') correctAns = q.correct_answer || '';
+      else if (Q_TYPE === 'rearrange') { try { correctAns = JSON.parse(q.answer_text||'[]').join(' → '); } catch(e){} }
+      else correctAns = q.answer_text || '';
+      answerLog.push({question:q.question, user_answer:'(Time up)', correct_answer:correctAns, is_correct:false, marks:0, total_marks:q.total_marks||1});
+      timeupBanner.style.display = 'block';
+      setTimeout(() => { timeupBanner.style.display = 'none'; }, 1200);
+      showResult(false, "⏰ Time's Up!", `Correct answer: ${correctAns}`);
+      actionRow.innerHTML = '';
+      renderNextBtn();
+    }
+
+    // ── Pause / Resume ────────────────────────────────────────────────────────
+    function pauseQuiz() {
+      if (answered) return;  // don't pause after answering, just move on
+      isPaused = true;
+      stopTimer();
+      updateTimerUI();
+      pauseOverlay.classList.add('show');
+      pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+      pauseBtn.onclick = resumeQuiz;
+      // Save pause state to server
+      fetch(PAUSE_URL, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken':CSRF},
+        body: JSON.stringify({
+          action: 'pause',
+          subject: SUBJECT, q_type: Q_TYPE, level: LEVEL,
+          module_number: MODULE_NUMBER, unit_name: UNIT_NAME,
+          current_idx: currentIdx, score: score,
+          time_elapsed: levelTimeSec, answer_log: [...answerLog],
+        }),
+      }).catch(() => {});
+    }
+
+    function resumeQuiz() {
+      isPaused = false;
+      pauseOverlay.classList.remove('show');
+      pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+      pauseBtn.onclick = pauseQuiz;
+      updateTimerUI();
+      startTimer();
+    }
+
+    // ── Format question text: strip \n, render code fences ──────────────────
+    function formatQuestionText(raw) {
+      if (!raw) return '';
+      // Escape HTML special chars to prevent injection
+      function esc(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+      // Replace literal \n with real newlines first
+      let s = raw.replace(/\\n/g, '\n');
+      // Render fenced code blocks: ```lang\n...\n```  or  ```\n...\n```
+      s = s.replace(/```(?:[a-zA-Z]*)\n?([\s\S]*?)```/g, function(_, code) {
+        return '<pre>' + esc(code.trim()) + '</pre>';
+      });
+      // Render inline code: `code`
+      s = s.replace(/`([^`\n]+?)`/g, function(_, code) {
+        return '<code>' + esc(code) + '</code>';
+      });
+      // Convert remaining newlines to <br>
+      s = s.replace(/\n/g, '<br>');
+      return s;
+    }
+
+    // ── Render a question ─────────────────────────────────────────────────────
+    function renderQuestion() {
+      answered = false;
+      resultBox.style.display = 'none';
+      resultBox.className = 'result-box';
+      resultBody.innerHTML = '';
+      resultBody.textContent = '';
+      qExtra.innerHTML = '';
+      actionRow.innerHTML = '';
+      const q   = QUESTIONS[currentIdx];
+      const num = currentIdx + 1;
+      qNumber.textContent       = `Question ${num} of ${TOTAL}`;
+      progressLabel.textContent = `Question ${num} of ${TOTAL}`;
+      progressFill.style.width  = ((num - 1) / TOTAL * 100) + '%';
+      qText.textContent         = q.question;
+      // Process \n and code fences in question text
+      qText.innerHTML = formatQuestionText(qText.textContent);
+      const old = document.getElementById('bloomsBadge');
+      if (old) old.remove();
+      if (q.blooms_level) {
+        const MAP = {remember:'Remember',understand:'Understand',apply:'Apply',analyze:'Analyze',evaluate:'Evaluate',create:'Create'};
+        const b = document.createElement('span');
+        b.id = 'bloomsBadge'; b.className = `blooms-badge bl-${q.blooms_level}`;
+        b.textContent = `Bloom's: ${MAP[q.blooms_level]||q.blooms_level}`;
+        qNumber.appendChild(b);
+      }
+      if (Q_TYPE === 'mcq' || Q_TYPE === 'debug') renderMCQ(q);
+      else if (Q_TYPE === 'rearrange')            renderRearrange(q);
+      else                                         renderText(q);
+      startTimer();
+    }
+
+    // ── MCQ / Debug ──────────────────────────────────────────────────────────
+    function renderMCQ(q) {
+      if (Q_TYPE === 'debug' && q.buggy_code) {
+        const pre = document.createElement('pre'); pre.textContent = q.buggy_code; qExtra.appendChild(pre);
+      }
+      const ul = document.createElement('ul'); ul.className = 'options-list';
+      [q.option_a,q.option_b,q.option_c,q.option_d].filter(Boolean).forEach((opt,i) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.className = 'option-btn'; btn.textContent = opt;
+        btn.dataset.letter = ['A','B','C','D'][i];
+        btn.onclick = () => submitMCQ(btn, [q.option_a,q.option_b,q.option_c,q.option_d].filter(Boolean), q);
+        li.appendChild(btn); ul.appendChild(li);
+      });
+      qExtra.appendChild(ul);
+    }
+    function submitMCQ(chosenBtn, opts, q) {
+      if (answered) return; answered = true; stopTimer();
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+      // Normalize correct_answer: extract single letter A/B/C/D from whatever the server sent
+      let raw = (q.correct_answer || '').trim().toUpperCase();
+      // Handle "A." "A)" "A. text" "OPTION A" etc.
+      if (raw.length > 1) {
+        const m = raw.match(/^([A-D])[^A-Z]/);
+        if (m) raw = m[1];
+        else { const m2 = raw.match(/\b([A-D])\b/); if (m2) raw = m2[1]; else raw = raw[0] || raw; }
+      }
+      const correct = raw;
+      const chosen  = chosenBtn.dataset.letter;
+      const ok = chosen === correct;
+      if (ok) { chosenBtn.classList.add('correct'); score++; scoreDisplay.textContent = score; showResult(true,'Correct! 🎉',q.explanation||''); }
+      else { chosenBtn.classList.add('wrong'); document.querySelectorAll('.option-btn').forEach(b => { if (b.dataset.letter===correct) b.classList.add('reveal'); }); showResult(false,'Wrong answer ✗',`Correct: ${correct}\n${q.explanation||''}`); }
+      const ci = ['A','B','C','D'].indexOf(chosen), ri = ['A','B','C','D'].indexOf(correct);
+      answerLog.push({question:q.question, user_answer:ci>=0?opts[ci]:chosen, correct_answer:ri>=0?opts[ri]:correct, is_correct:ok});
+      renderNextBtn();
+    }
+
+    // ── Short Answer — server-side transformer evaluation ────────────────────
+    const EVALUATE_URL = "/test/evaluate/";
+
+    function renderText(q) {
+      const ta = document.createElement('textarea');
+      ta.className='ans-input'; ta.rows=4; ta.placeholder='Write your answer here…';
+      qExtra.appendChild(ta);
+      const btn = document.createElement('button');
+      btn.className='btn btn-primary';
+      btn.id='submitShortBtn';
+      btn.innerHTML='<i class="fas fa-check"></i> Submit';
+      btn.onclick=()=>submitText(ta,q);
+      actionRow.appendChild(btn);
+    }
+
+    function submitText(ta, q) {
+      if (answered) return;
+      const ua = ta.value.trim();
+      const tmarks = q.total_marks || 3;
+
+      if (!ua) {
+        answered=true; stopTimer(); ta.disabled=true;
+        const ca=(q.answer_text||'').trim();
+        showStructuredFeedback(false,'Skipped','Incorrect',0,tmarks,0,
+          [],[],[],'','You did not provide an answer.','Try to write at least a partial answer.',ca,ca);
+        answerLog.push({question:q.question,user_answer:'(skipped)',correct_answer:ca,
+                        is_correct:false,marks:0,total_marks:tmarks});
+        actionRow.innerHTML=''; renderNextBtn(); return;
+      }
+
+      // Show loading state on button
+      const btn = document.getElementById('submitShortBtn');
+      if(btn){ btn.classList.add('btn-loading'); btn.innerHTML='<span class="spinner"></span>Evaluating…'; }
+      ta.disabled=true;
+
+      fetch(EVALUATE_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+        body: JSON.stringify({
+          question:       q.question,
+          expected_answer:q.answer_text || '',
+          student_answer: ua,
+          total_marks:    tmarks,
+          student_level:  q.difficulty ? q.difficulty.charAt(0).toUpperCase()+q.difficulty.slice(1) : 'Intermediate',
+          key_concepts:   '',
+          previous_knowledge_gaps: 'None',
+          previous_performance:    'No previous data',
+        }),
+      })
+      .then(r=>r.json())
+      .then(data=>{
+        if(answered) return;
+        answered=true; stopTimer();
+
+        const marksAwarded = parseFloat(data.marks_awarded||0);
+        const sim          = parseFloat(data.similarity||0);
+        const evalLabel    = data.evaluation || 'Incorrect';
+        const ca           = (q.answer_text||'').trim();
+
+        // Only add marks if the answer is not Incorrect
+        const effectiveMarks = (evalLabel === 'Incorrect') ? 0 : marksAwarded;
+        score = Math.round((score + effectiveMarks)*100)/100;
+        scoreDisplay.textContent = score;
+
+        showStructuredFeedback(
+          effectiveMarks>0,
+          evalLabel === 'Incorrect'
+            ? `Incorrect  (0/${tmarks})`
+            : `${evalLabel}  (${effectiveMarks}/${tmarks})`,
+          evalLabel,
+          sim, tmarks, effectiveMarks,
+          data.concepts_identified   || [],
+          data.missing_concepts      || [],
+          data.misconceptions        || [],
+          data.knowledge_gap         || '',
+          data.feedback              || '',
+          data.improvement_suggestion|| '',
+          data.improved_answer       || ca,
+          ca
+        );
+
+        answerLog.push({
+          question:q.question, user_answer:ua, correct_answer:ca,
+          is_correct:evalLabel==='Correct', marks:effectiveMarks, total_marks:tmarks,
+        });
+        actionRow.innerHTML=''; renderNextBtn();
+      })
+      .catch(()=>{
+        // Network error fallback — use Jaccard similarity client-side
+        if(answered) return;
+        answered=true; stopTimer();
+        const ca=(q.answer_text||'').trim();
+        const STOP=new Set(['a','an','the','is','are','was','were','be','been','have','has','had','do','does','did','will','would','could','should','may','might','of','in','on','at','to','for','with','by','from','and','but','or','not','it','its','this','that']);
+        const tok=t=>t.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+        const ut=new Set(tok(ua)), ct=tok(ca);
+        const ov=ct.length?ct.filter(w=>ut.has(w)).length/ct.length:0;
+        let marksAwarded=0;
+        if(ov>=0.75) marksAwarded=tmarks;
+        else if(ov>=0.50) marksAwarded=Math.round(tmarks*0.75*4)/4;
+        else if(ov>=0.25) marksAwarded=Math.round(tmarks*0.50*4)/4;
+        else if(ov>0)    marksAwarded=Math.round(tmarks*0.25*4)/4;
+        const evalLabel=ov>=0.75?'Correct':ov>=0.50?'Partially Correct':'Incorrect';
+        score=Math.round((score+marksAwarded)*100)/100;
+        scoreDisplay.textContent=score;
+        showStructuredFeedback(marksAwarded>0,`${evalLabel}  (${marksAwarded}/${tmarks})`,evalLabel,
+          ov,tmarks,marksAwarded,[],[],[],'',
+          `Your answer covers about ${Math.round(ov*100)}% of the key concepts.`,
+          'Review the model answer carefully.',ca,ca);
+        answerLog.push({question:q.question,user_answer:ua,correct_answer:ca,
+                        is_correct:marksAwarded>0,marks:marksAwarded,total_marks:tmarks});
+        actionRow.innerHTML=''; renderNextBtn();
+      });
+    }
+
+    function showStructuredFeedback(ok, title, evalLabel, sim, tmarks, marksAwarded,
+                                    conceptsOk, missing, misconceptions,
+                                    gap, feedback, suggestion, improvedAnswer, modelAnswer) {
+      // Colour theme based on evaluation
+      let boxClass='wrong-box', evalColor='#f87171';
+      if(evalLabel==='Correct')           { boxClass='correct-box'; evalColor='#4ade80'; }
+      else if(evalLabel==='Partially Correct'){ boxClass='partial-box'; evalColor='#facc15'; }
+
+      resultBox.className='result-box '+boxClass;
+      resultTitle.textContent=title;
+
+      // Build structured inner HTML
+      let html='';
+
+      // Similarity bar
+      const simPct=Math.round(sim*100);
+      const barColor=sim>=0.75?'#4ade80':sim>=0.50?'#facc15':'#f87171';
+      html+=`<div class="fb-section fb-blue">
+        <div class="fb-label">Semantic Similarity</div>
+        <div class="sim-bar-wrap">
+          <div class="sim-bar-bg"><div class="sim-bar-fill" style="width:${simPct}%;background:${barColor};"></div></div>
+          <span class="sim-pct">${simPct}%</span>
+        </div>
+      </div>`;
+
+      // Concepts identified
+      if(conceptsOk && conceptsOk.length){
+        html+=`<div class="fb-section fb-green"><div class="fb-label">✅ Concepts Understood</div>${conceptsOk.join(', ')}</div>`;
+      }
+
+      // Missing concepts
+      if(missing && missing.length){
+        html+=`<div class="fb-section fb-yellow"><div class="fb-label">⚠️ Missing Concepts</div>${missing.join(', ')}</div>`;
+      }
+
+      // Misconceptions
+      if(misconceptions && misconceptions.length){
+        html+=`<div class="fb-section fb-red"><div class="fb-label">❌ Misconceptions</div>${misconceptions.join(', ')}</div>`;
+      }
+
+      // Feedback
+      if(feedback){
+        html+=`<div class="fb-section fb-blue"><div class="fb-label">💬 Feedback</div>${feedback}</div>`;
+      }
+
+      // Improvement suggestion
+      if(suggestion){
+        html+=`<div class="fb-section fb-purple"><div class="fb-label">🎯 Improvement Suggestion</div>${suggestion}</div>`;
+      }
+
+      // Model answer
+      if(modelAnswer){
+        html+=`<div class="fb-section fb-green" style="opacity:.85;"><div class="fb-label">📖 Model Answer</div>${modelAnswer}</div>`;
+      }
+
+      resultBody.innerHTML=html;
+      resultBox.style.display='block';
+      resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+
+    // ── Rearrange ────────────────────────────────────────────────────────────
+    function normalizeRLine(s){ return s.replace(/\\n/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ').trim(); }
+
+    function renderRearrange(q) {
+      selectedOrder=[];
+      let items; try { items=JSON.parse(q.rearrange_items); } catch(e){ items=[]; }
+      // Normalize items at render time so every line stored/compared is clean
+      items = items.map(normalizeRLine);
+      const shuffled=[...items].sort(()=>Math.random()-.5);
+      const wrap=document.createElement('div'); wrap.className='rearrange-container';
+      const lbl=document.createElement('div'); lbl.className='rearrange-label'; lbl.textContent='Click the options in the correct order (1st → last):'; wrap.appendChild(lbl);
+      const pool=document.createElement('div'); pool.className='answer-slots'; pool.id='rearrangePool';
+      shuffled.forEach(line => {
+        const div=document.createElement('div'); div.className='r-item';
+        const badge=document.createElement('span'); badge.className='r-order-badge'; badge.textContent='·'; div.appendChild(badge);
+        div.appendChild(document.createTextNode(line));
+        // Store normalized line as data attribute so DOM text and selectedOrder always match
+        div.dataset.line = line;
+        div.onclick=()=>toggleR(div,line,pool); pool.appendChild(div);
+      });
+      wrap.appendChild(pool); qExtra.appendChild(wrap);
+      const btn=document.createElement('button'); btn.className='btn btn-primary'; btn.innerHTML='<i class="fas fa-check"></i> Submit Order'; btn.onclick=()=>submitRearrange(q,pool); actionRow.appendChild(btn);
+    }
+    function toggleR(div,line,pool) {
+      if(answered) return;
+      if(div.classList.contains('r-selected')) {
+        selectedOrder.splice(selectedOrder.indexOf(line),1);
+        pool.querySelectorAll('.r-item').forEach(el=>{
+          el.classList.remove('r-selected','r-sel-1','r-sel-2','r-sel-3','r-sel-4','r-sel-5','r-sel-6','r-sel-7','r-sel-8');
+          el.querySelector('.r-order-badge').textContent='·';
+        });
+        selectedOrder.forEach((text,i)=>{
+          pool.querySelectorAll('.r-item').forEach(el=>{
+            if(el.dataset.line===text) applyR(el,i+1);
+          });
+        });
+      } else {
+        selectedOrder.push(line); applyR(div,selectedOrder.length);
+      }
+    }
+    function applyR(div,pos){ div.classList.add('r-selected',`r-sel-${Math.min(pos,8)}`); div.querySelector('.r-order-badge').textContent=pos; }
+    function submitRearrange(q,pool) {
+      if(answered) return; answered=true; stopTimer();
+      let correctOrder; try { correctOrder=JSON.parse(q.answer_text); } catch(e){ correctOrder=[]; }
+      // Normalize correctOrder the same way items were normalized at render time
+      correctOrder = correctOrder.map(normalizeRLine);
+      const tmarks = q.total_marks || correctOrder.length || 4;
+
+      // Build arranged: selected items in click order, then any unselected remainder
+      // Use dataset.line (normalized) for consistent comparison
+      const allItems = [...pool.querySelectorAll('.r-item')].map(el=>el.dataset.line);
+      const unsel = allItems.filter(t=>!selectedOrder.includes(t));
+      const arranged = [...selectedOrder, ...unsel];
+
+      // Count correctly positioned items (case-insensitive)
+      let correctCount=0;
+      arranged.forEach((line,i)=>{
+        if(i<correctOrder.length && line.toLowerCase()===correctOrder[i].toLowerCase()) correctCount++;
+      });
+      const totalItems = correctOrder.length || 1;
+      const allOk = (correctCount === totalItems);
+
+      // Binary scoring: full marks only if ALL items in correct order, else 0
+      // Proportional partial credit for partially correct orders
+      let marksAwarded;
+      if(allOk){
+        marksAwarded = tmarks;
+      } else if(correctCount > 0){
+        marksAwarded = Math.round((correctCount / totalItems) * tmarks * 4) / 4;
+      } else {
+        marksAwarded = 0;
+      }
+
+      pool.querySelectorAll('.r-item').forEach(el=>{
+        const text = el.dataset.line;
+        const ui = arranged.findIndex(a=>a.toLowerCase()===text.toLowerCase());
+        const ci = correctOrder.findIndex(c=>c.toLowerCase()===text.toLowerCase());
+        el.classList.remove('r-selected','r-sel-1','r-sel-2','r-sel-3','r-sel-4','r-sel-5','r-sel-6','r-sel-7','r-sel-8');
+        el.classList.add(ui===ci?'correct-line':'wrong-line'); el.onclick=null;
+      });
+
+      let label;
+      if(allOk) {
+        label = `Perfect Order! 🎉  (${marksAwarded}/${tmarks})`;
+      } else if(correctCount > 0) {
+        label = `${correctCount}/${totalItems} items correct  (${marksAwarded}/${tmarks})`;
+      } else {
+        label = `Wrong order ✗  (0/${tmarks})`;
+      }
+
+      score = Math.round((score+marksAwarded)*100)/100;
+      scoreDisplay.textContent = score;
+      const correctText = correctOrder.map((l,i)=>`${i+1}. ${l}`).join('\n');
+      showResult(marksAwarded>0, label, allOk ? '' : `Correct:\n${correctText}`);
+      answerLog.push({question:q.question,
+                      user_answer:arranged.map((l,i)=>`${i+1}. ${l}`).join('\n'),
+                      correct_answer:correctText,
+                      is_correct:allOk, marks:marksAwarded, total_marks:tmarks});
+      actionRow.innerHTML=''; renderNextBtn();
+    }
+
+    // ── Result box (MCQ / Debug / Rearrange) ─────────────────────────────────
+    function showResult(ok,title,body) {
+      resultBox.className='result-box '+(ok?'correct-box':'wrong-box');
+      resultTitle.textContent=title;
+      resultBody.textContent=body;
+      resultBox.style.display='block';
+      resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+
+    // ── Next / Finish ────────────────────────────────────────────────────────
+    function renderNextBtn() {
+      const isLast = currentIdx===TOTAL-1;
+      const btn    = document.createElement('button');
+      btn.className = 'btn '+(isLast?'btn-finish':'btn-next');
+      btn.innerHTML = isLast ? '<i class="fas fa-flag-checkered"></i> Finish Level'
+                             : 'Next Question <i class="fas fa-arrow-right"></i>';
+      btn.onclick = isLast ? finishLevel : nextQuestion;
+      actionRow.appendChild(btn);
+    }
+    function nextQuestion() { currentIdx++; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+    // ── Finish level ─────────────────────────────────────────────────────────
+    function finishLevel() {
+      stopTimer(); stopLevelTimer();
+      const lvlTime = levelTimeSec;
+      allLevelsData = allLevelsData.filter(d=>d.level!==LEVEL);
+      allLevelsData.push({level:LEVEL,questions:[...answerLog]});
+      sessionStorage.setItem(`quiz_levels_${SUBJECT}_${Q_TYPE}_${UNIT_NAME}`,JSON.stringify(allLevelsData));
+      document.getElementById('levelTimeDisplay').textContent = formatTime(lvlTime);
+      document.getElementById('levelDownloadBlock').style.display = 'block';
+      pauseBtn.style.display = 'none';
+      fetch(SAVE_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+        body:JSON.stringify({
+          subject:SUBJECT, q_type:Q_TYPE, level:LEVEL,
+          score:score, total: QUESTIONS.reduce((s,q)=>s+(q.total_marks||1),0), time_taken:lvlTime,
+          module_number:MODULE_NUMBER, module_name:MODULE_NAME, unit_name:UNIT_NAME,
+        }),
+      }).then(r=>r.json()).then(data=>{
+        if(data.all_complete && LEVEL===3) {
+          document.getElementById('levelDownloadBlock').style.display='none';
+          document.getElementById('totalScoreBlock').style.display='block';
+          document.getElementById('totalScoreDisplay').textContent=`${data.total_score}/${data.total_possible}`;
+          document.getElementById('scoreCardTitle').textContent='🎓 All Levels Complete!';
+          document.getElementById('totalTimeDisplay').textContent=formatTime(data.total_time||0);
+          document.getElementById('totalQCountDisplay').textContent=data.total_possible||'—';
+
+          // ── Fetch consolidated score across ALL question types ──────────────
+          const ALL_TYPES = ['mcq','short','debug','rearrange'];
+          const TYPE_LABELS = {mcq:'MCQ',short:'Short Answer',debug:'Debugging',rearrange:'Rearrange'};
+          const ALL_TYPES_KEY = `all_types_done_${SUBJECT}_${MODULE_NUMBER}_${UNIT_NAME}`;
+          let doneTypes = JSON.parse(sessionStorage.getItem(ALL_TYPES_KEY)||'{}');
+          doneTypes[Q_TYPE] = {score: data.total_score, total: data.total_possible};
+          sessionStorage.setItem(ALL_TYPES_KEY, JSON.stringify(doneTypes));
+
+          const doneKeys = Object.keys(doneTypes);
+          if(doneKeys.length >= ALL_TYPES.length) {
+            // All types complete — show consolidated block
+            let grandScore=0, grandTotal=0;
+            const breakdownRow = document.getElementById('allTypesBreakdownRow');
+            breakdownRow.innerHTML='';
+            doneKeys.forEach(qt=>{
+              const d=doneTypes[qt];
+              grandScore += parseFloat(d.score||0);
+              grandTotal += parseFloat(d.total||0);
+              const chip=document.createElement('div'); chip.className='stat-chip';
+              chip.innerHTML=`<div class="sv">${parseFloat(d.score).toFixed(1)}/${parseFloat(d.total).toFixed(1)}</div><div class="sl">${TYPE_LABELS[qt]||qt}</div>`;
+              breakdownRow.appendChild(chip);
+            });
+            document.getElementById('allTypesScoreDisplay').textContent=`${grandScore.toFixed(1)} / ${grandTotal.toFixed(1)}`;
+            document.getElementById('allTypesScoreBlock').style.display='block';
+
+            // ── Total XP across all question types ───────────────────────────
+            // Each type stores per-correct-question XP in sessionStorage key:
+            // total_xp_<SUBJECT>  — but that's the running total already updated
+            // by this level's finishLevel(). Just read it directly.
+            const grandTotalXP = parseInt(sessionStorage.getItem(`total_xp_${SUBJECT}`) || '0');
+            const XP_TIERS2 = [
+              {min:0,   max:49,  label:'Novice 🌱'},
+              {min:50,  max:149, label:'Beginner ⚡'},
+              {min:150, max:299, label:'Learner 📘'},
+              {min:300, max:499, label:'Skilled 🔥'},
+              {min:500, max:799, label:'Advanced 🚀'},
+              {min:800, max:9999,label:'Master 🏆'},
+            ];
+            const tier2     = XP_TIERS2.find(t=>grandTotalXP>=t.min && grandTotalXP<=t.max) || XP_TIERS2[XP_TIERS2.length-1];
+            const nextTier2 = XP_TIERS2[XP_TIERS2.indexOf(tier2)+1];
+            const tierPct2  = nextTier2
+              ? Math.min(100, Math.round((grandTotalXP - tier2.min) / (nextTier2.min - tier2.min) * 100))
+              : 100;
+            document.getElementById('allTypesTotalXp').textContent = grandTotalXP;
+            document.getElementById('allTypesXpTier').textContent  = tier2.label
+              + (nextTier2 ? `  ·  ${grandTotalXP} XP  ·  ${nextTier2.min - grandTotalXP} XP to ${nextTier2.label}` : '  ·  Max Tier!');
+            setTimeout(()=>{ document.getElementById('allTypesXpBar').style.width = tierPct2+'%'; }, 400);
+          }
+        }
+      }).catch(()=>{}).finally(()=>{
+        const btn=document.getElementById('backToLevelsBtn');
+        btn.disabled=false; btn.style.opacity=''; btn.style.cursor='';
+        btn.innerHTML='<i class="fas fa-arrow-right"></i> Back to Levels';
+        btn.onclick=()=>{ window.location.href=`/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type={{ q_type }}`; };
+      });
+      progressFill.style.width='100%'; progressLabel.textContent='Completed!';
+      document.getElementById('timerBox').style.display='none';
+      quizArea.style.display='none'; scoreCard.style.display='block';
+      finalScore.textContent=`${score}/${QUESTIONS.reduce((s,q)=>s+(q.total_marks||1),0)}`;
+      const pct=score/TOTAL;
+      if(pct===1){ document.getElementById('medalEmoji').textContent='🏆'; document.getElementById('scoreMsg').textContent='Perfect score!'; }
+      else if(pct>=0.7){ document.getElementById('medalEmoji').textContent='🥈'; document.getElementById('scoreMsg').textContent='Great job!'; }
+      else if(pct>=0.4){ document.getElementById('medalEmoji').textContent='🥉'; document.getElementById('scoreMsg').textContent='Good effort! Review and retry.'; }
+      else { document.getElementById('medalEmoji').textContent='📚'; document.getElementById('scoreMsg').textContent='Keep studying!'; }
+
+      // ── XP Calculation ────────────────────────────────────────────────────
+      // XP formula: only correct answers earn XP
+      // Short answer: 5 XP per correct question | All other types: 2 XP per correct question
+      const totalMarks  = QUESTIONS.reduce((s,q)=>s+(q.total_marks||1),0);
+      const accuracy    = totalMarks > 0 ? score / totalMarks : 0;
+      const xpPerQ      = Q_TYPE === 'short' ? 5 : 2;
+      const correctCount = answerLog.filter(a => a.is_correct).length;
+      const xpEarned    = correctCount * xpPerQ;
+
+      // XP tiers (cumulative)
+      const XP_TIERS = [
+        {min:0,   max:49,  label:'Novice 🌱',     color:'#94a3b8'},
+        {min:50,  max:149, label:'Beginner ⚡',    color:'#60a5fa'},
+        {min:150, max:299, label:'Learner 📘',     color:'#34d399'},
+        {min:300, max:499, label:'Skilled 🔥',     color:'#facc15'},
+        {min:500, max:799, label:'Advanced 🚀',    color:'#fb923c'},
+        {min:800, max:9999,label:'Master 🏆',      color:'#f472b6'},
+      ];
+      // Approximate total XP by reading sessionStorage accumulated from all levels
+      const storedXPKey = `total_xp_${SUBJECT}`;
+      let totalXP = parseInt(sessionStorage.getItem(storedXPKey)||'0') + xpEarned;
+      sessionStorage.setItem(storedXPKey, totalXP);
+      const tier = XP_TIERS.find(t=>totalXP>=t.min && totalXP<=t.max) || XP_TIERS[XP_TIERS.length-1];
+      const nextTier = XP_TIERS[XP_TIERS.indexOf(tier)+1];
+      const tierPct  = nextTier
+        ? Math.min(100, Math.round((totalXP - tier.min) / (nextTier.min - tier.min) * 100))
+        : 100;
+
+      document.getElementById('xpEarned').textContent   = xpEarned;
+      document.getElementById('xpTierLabel').textContent = tier.label
+        + (nextTier ? `  ·  ${totalXP} XP  ·  ${nextTier.min - totalXP} XP to ${nextTier.label}` : '  ·  Max Tier!');
+      document.getElementById('xpBlock').style.display  = 'block';
+      setTimeout(()=>{ document.getElementById('xpBarFill').style.width = tierPct+'%'; }, 300);
+
+      // ── Personalized Feedback ─────────────────────────────────────────────
+      const wrongQs    = answerLog.filter(a=>!a.is_correct && a.user_answer!=='(Time up)');
+      const timeUpQs   = answerLog.filter(a=>a.user_answer==='(Time up)');
+      const correctQs  = answerLog.filter(a=>a.is_correct);
+      const accPct     = Math.round(accuracy*100);
+      const TYPE_NAME  = {mcq:'MCQ',short:'Short Answer',debug:'Debugging',rearrange:'Rearranging'}[Q_TYPE]||Q_TYPE;
+      const LVL_NAME   = ['','Beginner','Intermediate','Advanced'][LEVEL]||'Level '+LEVEL;
+
+      let rows = [];
+
+      // Performance summary row
+      if(accuracy===1){
+        rows.push({icon:'🎉',title:'Outstanding!',
+          text:`You answered all ${answerLog.length} ${TYPE_NAME} questions correctly at the ${LVL_NAME} level. Excellent work!`});
+      } else if(accuracy>=0.7){
+        rows.push({icon:'👍',title:'Good Performance',
+          text:`You got ${correctQs.length} out of ${answerLog.length} questions correct (${accPct}%). A strong effort at the ${LVL_NAME} level!`});
+      } else if(accuracy>=0.4){
+        rows.push({icon:'📖',title:'Keep Practising',
+          text:`You scored ${accPct}% — ${correctQs.length} correct out of ${answerLog.length}. Review the missed topics and try again.`});
+      } else {
+        rows.push({icon:'💡',title:'Needs Improvement',
+          text:`You scored ${accPct}% at the ${LVL_NAME} level. Focus on understanding the core concepts before retrying.`});
+      }
+
+      // Wrong questions suggestion
+      if(wrongQs.length>0){
+        const missed = wrongQs.slice(0,2).map(q=>q.question.substring(0,60)+(q.question.length>60?'…':'')).join('; ');
+        rows.push({icon:'❌',title:`${wrongQs.length} Incorrect Answer${wrongQs.length>1?'s':''}`,
+          text:`Review: "${missed}". Re-read the relevant topic before moving to the next level.`});
+      }
+
+      // Timed-out questions
+      if(timeUpQs.length>0){
+        rows.push({icon:'⏰',title:`${timeUpQs.length} Timed Out`,
+          text:`${timeUpQs.length} question${timeUpQs.length>1?'s were':' was'} not answered in time. Practice solving ${TYPE_NAME} questions faster.`});
+      }
+
+      // Level-specific advice
+      const advice = {
+        mcq:      ['Focus on elimination — rule out obviously wrong options first.',
+                   'Read all four options before selecting. The best answer may not be the first correct-looking one.'],
+        short:    ['Use key terminology from the topic in your answers.',
+                   'Structure your answer: define the concept, then explain with an example.'],
+        debug:    ['Trace the code line-by-line mentally before selecting the bug.',
+                   'Check variable types, loop boundaries, and off-by-one errors first.'],
+        rearrange:['Think about the logical flow — what must come first to make the program run?',
+                   'Look for initialisation before use, and return/output statements last.'],
+      };
+      const tipList = advice[Q_TYPE] || [];
+      if(tipList.length>0){
+        const tip = tipList[Math.floor(Math.random()*tipList.length)];
+        rows.push({icon:'🎯',title:'Study Tip',text:tip});
+      }
+
+      // Next level hint
+      if(LEVEL<3){
+        rows.push({icon:'🚀',title:'Next Challenge',
+          text:`Level ${LEVEL+1} (${['','','Intermediate','Advanced'][LEVEL+1]}) has harder questions. Make sure you're comfortable with this level before proceeding.`});
+      } else {
+        rows.push({icon:'🏅',title:'All Levels Done!',
+          text:`You've completed all 3 levels of ${TYPE_NAME}! Check your consolidated score and try other question types.`});
+      }
+
+      // Render feedback rows
+      const feedbackRows = document.getElementById('feedbackRows');
+      feedbackRows.innerHTML = rows.map(r=>
+        `<div class="fb-row"><span class="fb-icon">${r.icon}</span>
+         <div class="fb-text"><strong>${r.title}</strong>${r.text}</div></div>`
+      ).join('');
+      document.getElementById('feedbackCard').style.display='block';
+
+      scoreCard.scrollIntoView({behavior:'smooth'});
+      document.getElementById('backBtn').style.display='none';
+    }
+
+    // ── Download ─────────────────────────────────────────────────────────────
+    function downloadLevelReport() {
+      _dl({subject:SUBJECT,q_type:Q_TYPE,levels_data:[{level:LEVEL,questions:[...answerLog]}],
+       score:score,total_possible:QUESTIONS.reduce((s,q)=>s+(q.total_marks||1),0),total_time:levelTimeSec},
+          `quiz_report_${SUBJECT}_${Q_TYPE}_level${LEVEL}.html`);
+    }
+    function downloadReport() {
+      const el=document.getElementById('totalScoreDisplay').textContent||'';
+      const pts=el.split('/');
+      const ts=parseInt(pts[0])||0, tp=parseInt(pts[1])||0;
+      const tt=document.getElementById('totalTimeDisplay').textContent||'0:00';
+      const p=tt.split(':'); let s=0; if(p.length===2) s=parseInt(p[0])*60+parseInt(p[1]);
+      _dl({subject:SUBJECT,q_type:Q_TYPE,levels_data:allLevelsData,total_score:ts,total_possible:tp,total_time:s},`quiz_report_${SUBJECT}_${Q_TYPE}.html`);
+    }
+    function _dl(payload,fname) {
+      fetch(DOWNLOAD_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify(payload)})
+        .then(r=>r.blob()).then(blob=>{
+          const url=URL.createObjectURL(blob), a=document.createElement('a');
+          a.href=url; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }).catch(()=>alert('Download failed.'));
+    }
+
+    // ── Boot: restore pause state or start fresh ──────────────────────────────
+    if (PAUSE_STATE) {
+      currentIdx  = PAUSE_STATE.current_idx;
+      score       = PAUSE_STATE.score;
+      levelTimeSec = PAUSE_STATE.time_elapsed;
+      PAUSE_STATE.answer_log.forEach(e => answerLog.push(e));
+      scoreDisplay.textContent = score;
+    }
+    // Set score denominator to sum of all question marks (not question count)
+    const TOTAL_MARKS = QUESTIONS.reduce((s,q)=>s+(q.total_marks||1),0);
+    document.getElementById('totalMarksDisplay').textContent = TOTAL_MARKS;
+    startLevelTimer();
+    renderQuestion();
+  </script>
+</body>
+</html>

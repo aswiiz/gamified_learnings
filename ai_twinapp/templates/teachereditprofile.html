@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Edit Teacher Profile</title>
+    <style>
+        body {
+            margin: 0; padding: 0; min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+                url("https://images.unsplash.com/photo-1677442136019-21780ecad995");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .back-btn {
+            position: fixed; top: 12px; left: 12px; z-index: 999;
+            padding: 10px 20px; border-radius: 999px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #fff; font-weight: 600; cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.4); color: #000; }
+
+        .edit-container {
+            max-width: 580px; margin: 90px auto; padding: 40px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            color: #fff;
+        }
+
+        h2 {
+            text-align: center; margin-bottom: 28px;
+            font-size: 1.9rem; letter-spacing: 1px;
+        }
+
+        label {
+            font-weight: 700; font-size: 0.8rem; margin-top: 18px;
+            display: block; color: #c7d2fe;
+            text-transform: uppercase; letter-spacing: 0.6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            width: 100%; padding: 11px 14px; margin-top: 6px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.18);
+            color: #fff; font-size: 15px; outline: none;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #22d3ee;
+            background: rgba(255,255,255,0.28);
+        }
+        input[readonly] {
+            opacity: 0.6; cursor: not-allowed;
+        }
+        select option { background: #1a1a2e; color: #fff; }
+
+        button[type="submit"] {
+            margin-top: 30px; width: 100%; padding: 14px;
+            border-radius: 999px; border: none;
+            font-size: 16px; font-weight: bold;
+            background: linear-gradient(135deg,#6366f1,#22d3ee);
+            color: #fff; cursor: pointer; transition: all 0.3s;
+        }
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+
+<button class="back-btn" onclick="history.back()">← Back</button>
+
+<div class="edit-container">
+    <h2>Edit Profile</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ user.name }}" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ user.email }}" readonly />
+
+    
+
+        <label for="university">University</label>
+        <select id="university" name="university">
+            <option value="" disabled>Select University</option>
+            {% for uni in universities %}
+            <option value="{{ uni }}" {% if user.university == uni %}selected{% endif %}>{{ uni }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Update Profile</button>
+    </form>
+</div>
+
+</body>
+</html>

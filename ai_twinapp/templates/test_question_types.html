@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Select Question Type – {{ subject }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{min-height:100vh;background:linear-gradient(rgba(10,10,30,.78),rgba(10,10,30,.78)),
+      url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1470&q=80')
+      no-repeat center center fixed;background-size:cover;
+      display:flex;flex-direction:column;align-items:center;padding:50px 20px;color:#fff;}
+    .back-button{position:fixed;top:20px;left:20px;background:rgba(255,255,255,.2);color:#fff;
+      padding:10px 18px;border-radius:20px;text-decoration:none;font-size:14px;font-weight:500;
+      backdrop-filter:blur(10px);transition:background .2s;}
+    .back-button:hover{background:rgba(255,255,255,.4);}
+    .info-banner{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border-radius:14px;
+      padding:16px 30px;margin-bottom:30px;text-align:center;border:1px solid rgba(255,255,255,.2);}
+    .info-banner p{font-size:14px;color:#cce0ff;margin:2px 0;}
+    .info-banner span{font-weight:600;color:#fff;}
+    h1{font-size:28px;font-weight:700;margin-bottom:8px;text-align:center;}
+    .subtitle{font-size:14px;color:#aac4e8;margin-bottom:36px;text-align:center;}
+    .types-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:20px;width:100%;max-width:860px;}
+    .type-card{background:rgba(255,255,255,.11);backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:28px 20px;
+      text-align:center;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s;
+      text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;}
+    .type-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.22);
+      box-shadow:0 20px 40px rgba(0,0,0,.4);color:#fff;}
+    .type-card .icon{width:58px;height:58px;background:linear-gradient(135deg,#2575fc,#6a11cb);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-size:22px;box-shadow:0 8px 20px rgba(101,41,255,.5);}
+    .type-card h3{font-size:15px;font-weight:600;}
+    .type-card .count{font-size:12px;background:rgba(255,255,255,.15);
+      padding:4px 12px;border-radius:20px;color:#cce0ff;}
+  </style>
+</head>
+<body>
+  <a href="/test/units/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}" class="back-button">
+    <i class="fas fa-arrow-left"></i> Units
+  </a>
+  <div class="info-banner">
+    <p>Subject: <span>{{ subject }}</span></p>
+    {% if module_name %}<p>Module {{ module_number }}: <span>{{ module_name }}</span></p>{% endif %}
+    {% if unit_name %}<p>Unit: <span>{{ unit_name }}</span></p>{% endif %}
+  </div>
+  <h1><i class="fas fa-list-alt" style="margin-right:10px;"></i>Select Question Type</h1>
+  <p class="subtitle">Choose a question type to begin</p>
+  <div class="types-grid">
+    {% with base="subject="|add:subject|urlencode %}
+    <a href="/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type=mcq" class="type-card">
+      <div class="icon"><i class="fas fa-tasks"></i></div>
+      <h3>MCQ</h3><span class="count">{{ counts.mcq }} questions</span>
+    </a>
+    <a href="/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type=short" class="type-card">
+      <div class="icon"><i class="fas fa-pencil-alt"></i></div>
+      <h3>Short Answer</h3><span class="count">{{ counts.short }} questions</span>
+    </a>
+    <a href="/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type=debug" class="type-card">
+      <div class="icon"><i class="fas fa-bug"></i></div>
+      <h3>Debugging</h3><span class="count">{{ counts.debug }} questions</span>
+    </a>
+    <a href="/test/levels/?subject={{ subject|urlencode }}&module={{ module_number|urlencode }}&unit={{ unit_name|urlencode }}&type=rearrange" class="type-card">
+      <div class="icon"><i class="fas fa-random"></i></div>
+      <h3>Rearranging</h3><span class="count">{{ counts.rearrange }} questions</span>
+    </a>
+    {% endwith %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Teacher List</title>
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            position: relative;
+            background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 3rem 1rem;
+            color: #333;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            max-width: 1000px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #222;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.7);
+        }
+
+        .search-input {
+            max-width: 400px;
+            margin: 0 auto 1.8rem auto;
+            border-radius: 50px;
+            padding: 0.6rem 1.5rem;
+            font-size: 1rem;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            border: 1.5px solid #ccc;
+        }
+
+        table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: #2575fc;
+            color: #fff;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5ff;
+        }
+
+        .status-approved {
+            color: #198754;
+            font-weight: 600;
+        }
+
+        .status-rejected {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: #fd7e14;
+            font-weight: 600;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #218838);
+            border: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            border: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #5a6268);
+            border: none;
+        }
+
+        @media(max-width: 576px) {
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Teacher List (Admin)</h2>
+
+    <!-- Back Button -->
+    <div class="mb-3">
+        <button class="btn btn-secondary btn-sm" onclick="window.location.href='/adminhome/'">
+            ← Back
+        </button>
+    </div>
+
+    <!-- Search bar -->
+    <input
+        type="text"
+        id="searchInput"
+        class="form-control search-input"
+        placeholder="Search by name or email..."
+        onkeyup="filterTable()"
+    />
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="teacherTableBody">
+            {% for p in teacher %}
+            <tr>
+                <td>{{ p.name|default:"-" }}</td>
+                <td>{{ p.email }}</td>
+                <td>{{ p.phone }}</td>
+                <td>
+                    {% if p.status == "APPROVE" %}
+                        <span class="status-approved">{{ p.status }}</span>
+                    {% elif p.status == "REJECT" %}
+                        <span class="status-rejected">{{ p.status }}</span>
+                    {% else %}
+                        <span class="status-pending">{{ p.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.status != "APPROVE" %}
+                    <a href="{% url 'approveteacher' p.id %}" class="btn btn-success btn-sm me-1" onclick="return confirm('Approve this teacher?');">Approve</a>
+                    {% endif %}
+
+                    {% if p.status != "REJECT" %}
+                    <a href="{% url 'rejectteacher' p.id %}" class="btn btn-danger btn-sm me-1" onclick="return confirm('Reject this teacher?');">Reject</a>
+                    {% endif %}
+
+                    <a href="{% url 'deleteteacher' p.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this teacher?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No teachers found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function filterTable() {
+    const filter = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.getElementById('teacherTableBody').getElementsByTagName('tr');
+
+    for (let i = 0; i < rows.length; i++) {
+        let name = rows[i].getElementsByTagName('td')[0];
+        let email = rows[i].getElementsByTagName('td')[1];
+        if (name && email) {
+            rows[i].style.display =
+                name.innerText.toLowerCase().includes(filter) ||
+                email.innerText.toLowerCase().includes(filter)
+                ? "" : "none";
+        }
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Registration</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      z-index: 0; display: flex; justify-content: center; align-items: center; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: rgba(15,20,40,0.75); backdrop-filter: blur(6px); z-index: 0; }
+    .back-btn { position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.2); padding: 8px 18px; border-radius: 20px; color: #fff; text-decoration: none; font-size: 14px; z-index: 5; }
+    .container { position: relative; width: 460px; max-height: 92vh; overflow-y: auto; padding: 40px 35px; background: rgba(255,255,255,0.12); border-radius: 18px; backdrop-filter: blur(18px); box-shadow: 0 20px 45px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); z-index: 2; }
+    h2 { text-align: center; color: #fff; font-weight: 600; margin-bottom: 25px; }
+    .input-group { margin-bottom: 16px; }
+    .input-group input,
+    .input-group select,
+    .input-group input[type=file] {
+      width: 100%; padding: 13px 15px; border-radius: 10px; border: none; outline: none;
+      font-size: 14px; background: rgba(255,255,255,0.18); color: #fff;
+    }
+    .input-group select { cursor: pointer; }
+    .input-group select option { background: #1a1a2e; color: #fff; }
+    .input-group input::placeholder { color: rgba(255,255,255,0.7); }
+    .input-group input[type=file] { padding: 10px 15px; cursor: pointer; }
+    button[type=submit] { width: 100%; padding: 14px; margin-top: 10px; border: none; border-radius: 12px; background: #00e5ff; color: #000; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 0 20px rgba(0,229,255,0.6); }
+    p { text-align: center; margin-top: 15px; color: #fff; font-size: 13px; }
+    p a { color: #00e5ff; text-decoration: none; }
+    .error-msg { color: #ffbcbc; font-size: 12px; margin-top: 4px; display: none; }
+
+    /* ── Subject radio-button pills ── */
+    .subject-label {
+      display: block; margin-bottom: 8px;
+      font-size: 13px; font-weight: 600; color: #cce0ff;
+    }
+    .subject-hint {
+      font-size: 11px; color: #8ab4d8; margin-bottom: 10px;
+    }
+    .subject-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .subject-pills label {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 20px; cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      color: #fff; font-size: 13px;
+      transition: background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .subject-pills input[type=checkbox] { display: none; }
+    .subject-pills label.checked {
+      background: rgba(0,229,255,0.25);
+      border-color: #00e5ff;
+      color: #00e5ff;
+      font-weight: 600;
+    }
+    .subject-pills label.disabled {
+      opacity: 0.4; cursor: not-allowed;
+    }
+    .pill-tick { font-size: 12px; display: none; }
+    .subject-pills label.checked .pill-tick { display: inline; }
+    .selected-count {
+      font-size: 12px; color: #8ab4d8; margin-top: 8px;
+    }
+    .selected-count span { color: #00e5ff; font-weight: 700; }
+  </style>
+</head>
+<body>
+<a href="javascript:history.back()" class="back-btn">← Back</a>
+<div class="container">
+  <h2>Teacher Registration</h2>
+  <form id="registrationForm" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+    {% csrf_token %}
+
+    <!-- Hidden subject fields populated by JS -->
+    <input type="hidden" id="subject1" name="subject1" value="">
+    <input type="hidden" id="subject2" name="subject2" value="">
+    <input type="hidden" id="subject3" name="subject3" value="">
+    <input type="hidden" id="subject4" name="subject4" value="">
+
+    <div class="input-group">
+      <input type="text" id="name" name="name" placeholder="Full Name" required>
+      <div class="error-msg" id="nameError">Name must be at least 3 letters</div>
+    </div>
+
+    <div class="input-group">
+      <input type="email" id="email" name="email" placeholder="Email" required>
+      <div class="error-msg" id="emailError">Invalid email</div>
+    </div>
+
+    <!-- <div class="input-group">
+      <input type="tel" id="phone" name="phone" placeholder="Phone Number"
+             pattern="[6-9][0-9]{9}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+      <div class="error-msg" id="phoneError">Enter a valid 10-digit mobile number</div>
+    </div> -->
+
+    <div class="input-group">
+      <select id="university" name="university" required>
+        <option value="" disabled selected>Select University</option>
+        {% for uni in universities %}
+        <option value="{{ uni }}">{{ uni }}</option>
+        {% endfor %}
+      </select>
+      <div class="error-msg" id="universityError">Please select a university</div>
+    </div>
+
+    <div class="input-group">
+      <select id="course" name="course" required>
+        <option value="" disabled selected>Select Course</option>
+        {% for c in courses %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+      <div class="error-msg" id="courseError">Please select a course</div>
+    </div>
+
+    <!-- Subject pills -->
+    <div class="input-group">
+      <div class="subject-label">Subjects <span style="color:#ff6b6b;">*</span></div>
+      <div class="subject-hint">Select up to 4 subjects. At least 1 is required.</div>
+      <div class="subject-pills" id="subjectPills">
+        {% for s in subjects %}
+        <label id="pill_{{ forloop.counter }}">
+          <input type="checkbox" value="{{ s }}" onchange="handleSubjectChange(this)">
+          <span class="pill-tick">✓</span>
+          {{ s }}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="selected-count">Selected: <span id="selCount">0</span> / 4</div>
+      <div class="error-msg" id="subject1Error">Please select at least one subject.</div>
+    </div>
+
+    <!-- <div class="input-group">
+      <input type="file" id="image" name="image" accept="image/*">
+    </div> -->
+
+    <div class="input-group">
+      <input type="password" id="password" name="password" placeholder="Password" minlength="8" required>
+      <div class="error-msg" id="passwordError">Password must include uppercase, lowercase, number, and symbol</div>
+    </div>
+
+    <button type="submit">Register</button>
+    <p>Already have an account? <a href="/teacherlogin">Login here</a></p>
+  </form>
+</div>
+
+<script>
+// Track selected subjects (ordered)
+let selectedSubjects = [];
+
+function handleSubjectChange(cb) {
+  const label = cb.closest('label');
+  if (cb.checked) {
+    if (selectedSubjects.length >= 4) {
+      cb.checked = false;
+      return;
+    }
+    selectedSubjects.push(cb.value);
+    label.classList.add('checked');
+  } else {
+    selectedSubjects = selectedSubjects.filter(s => s !== cb.value);
+    label.classList.remove('checked');
+  }
+  updateHiddenFields();
+  updatePillStates();
+  document.getElementById('selCount').textContent = selectedSubjects.length;
+  if (selectedSubjects.length > 0) {
+    document.getElementById('subject1Error').style.display = 'none';
+  }
+}
+
+function updateHiddenFields() {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('subject' + i).value = selectedSubjects[i - 1] || '';
+  }
+}
+
+function updatePillStates() {
+  const maxReached = selectedSubjects.length >= 4;
+  document.querySelectorAll('#subjectPills label').forEach(lbl => {
+    const cb = lbl.querySelector('input[type=checkbox]');
+    if (!cb.checked && maxReached) {
+      lbl.classList.add('disabled');
+    } else {
+      lbl.classList.remove('disabled');
+    }
+  });
+}
+
+function validateForm() {
+  let isValid = true;
+  document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+
+  const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+  const nameVal = document.getElementById('name').value;
+  const emailVal = document.getElementById('email').value;
+  const phoneVal = document.getElementById('phone').value;
+  const uniVal = document.getElementById('university').value;
+  const courseVal = document.getElementById('course').value;
+  const passwordVal = document.getElementById('password').value;
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!.@#$%^&*])[A-Za-z\d!.@#$%^&*]{8,}$/;
+
+  if (nameVal.trim().length < 3) { document.getElementById('nameError').style.display = 'block'; isValid = false; }
+  if (!emailRegex.test(emailVal)) { document.getElementById('emailError').style.display = 'block'; isValid = false; }
+  if (!phoneVal.match(/^[6-9][0-9]{9}$/) || /^(\d)\1{9}$/.test(phoneVal)) { document.getElementById('phoneError').style.display = 'block'; isValid = false; }
+  if (!uniVal) { document.getElementById('universityError').style.display = 'block'; isValid = false; }
+  if (!courseVal) { document.getElementById('courseError').style.display = 'block'; isValid = false; }
+  if (selectedSubjects.length === 0) { document.getElementById('subject1Error').style.display = 'block'; isValid = false; }
+  if (!passwordRegex.test(passwordVal)) { document.getElementById('passwordError').style.display = 'block'; isValid = false; }
+
+  return isValid;
+}
+
+document.querySelectorAll("input[type=text], input[type=email], input[type=tel], input[type=password], select").forEach(input => {
+  input.addEventListener("input", () => {
+    const error = input.nextElementSibling;
+    if (error && error.classList.contains("error-msg")) error.style.display = "none";
+  });
+});
+</script>
+</body>
+</html>
