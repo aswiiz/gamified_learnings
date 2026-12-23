@@ -9,6 +9,7 @@ services:
     plan: free
     buildCommand: bash build.sh
     startCommand: gunicorn ai_twin.wsgi:application --timeout 300
+    healthCheckPath: /health/
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8

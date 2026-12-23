@@ -1,7 +1,8 @@
 from django.urls import path
-from . import views
+from . import keepalive, views
 
 urlpatterns = [
+    path('health/', keepalive.health_check, name='health'),
     path('', views.index, name='index'),
     path('register/', views.user_register, name='register'),
     path('login/', views.login, name='login'),

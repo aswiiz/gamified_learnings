@@ -14,3 +14,7 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ai_twin.settings')
 
 application = get_wsgi_application()
+
+from ai_twinapp.keepalive import start_keepalive
+
+start_keepalive()
